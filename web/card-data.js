@@ -206,7 +206,7 @@ export function cardFields(card, { by, msg, date, palette, photo, zoom }) {
   return {
     name, family, title, latin: card.enSub, common: card.common || card.enSub,
     no: card.noStr.replace(/^No\. /, ''), date: `${d} · ${roman} · ${y}`, stamp: iso.replaceAll('-', '.'),
-    longDate: `${y} 年 ${m} 月 ${d} 日`, by, msg, lines: splitDedication(msg), photo, zoom, flower,
+    longDate: iso, by, msg, lines: splitDedication(msg), photo, zoom, flower,
     values: values.map(x => x || '—'), cut: row.切工, weight: row.重量, dims: row.尺寸,
     flowerRows: flower ? [['花名', name], ...card.rows.slice(0, 2), ['署名', by || '—']] : [], metal: row.金件,
     color, swatches, origin: row.产地, optic: card.optic,

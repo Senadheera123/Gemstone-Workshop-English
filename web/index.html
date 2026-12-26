@@ -1,16 +1,25 @@
 <!doctype html>
-<html lang="zh">
+<html lang="en">
 <meta charset="utf-8">
+<script src="./english.js"></script>
+<style>
+html[lang=en] :is(button,a,.g,.lab,.tag,h1,select) {letter-spacing:normal}
+html[lang=en] .brand h1 {font-size:clamp(20px,6vw,28px);padding:0}
+html[lang=en] .lab {width:5.6em;font-size:12px}
+html[lang=en] .tag {overflow-wrap:anywhere;white-space:normal}
+html[lang=en] .nav-row,html[lang=en] #btns {flex-wrap:wrap}
+@media(max-width:560px){html[lang=en] :is(.door,.nav-row button,.nav-row a){font-size:12px}}
+</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>宝石花工坊 · Gemstone Workshop</title>
-<meta name="description" content="挑选宝石、切工和颜色深浅，转动欣赏火彩。用中文配方和 AI 一起设计，制作宝石花与双面纪念卡，下载 PNG 或 GLB。">
-<meta property="og:title" content="宝石花工坊 · Gemstone Workshop">
-<meta property="og:description" content="定制宝石，种一朵宝石花，选一张双面纪念卡。还可以把中文配方发给 AI 一起玩。">
+<title>Gemstone Workshop</title>
+<meta name="description" content="Choose a gemstone, adjust its cut and color, and turn it in the light. Make gemstone flowers and two-sided keepsake cards.">
+<meta property="og:title" content="Gemstone Workshop">
+<meta property="og:description" content="Choose a gemstone, adjust its cut and color, and turn it in the light. Make gemstone flowers and two-sided keepsake cards.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://eridanus-multiverse.github.io/Gemstone-Workshop/">
-<meta property="og:image" content="https://eridanus-multiverse.github.io/Gemstone-Workshop/share/cover.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+
+
+
+
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#000000">
 <link rel="icon" type="image/png" sizes="32x32" href="share/favicon-32.png">
@@ -233,8 +242,8 @@
 <main class="shell">
   <header class="brand">
     <img class="seal" src="svg/vinca-seal.svg" alt="">
-    <h1><span class="g">宝石花工坊</span></h1>
-    <p class="it soft"><span class="g">The Gemstone Workshop</span></p>
+    <h1><span class="g">Gemstone Workshop</span></h1>
+    <p class="it soft"><span class="g">Cut, color & light</span></p>
   </header>
 
   <div class="stone-wrap">
@@ -242,46 +251,46 @@
   </div>
 
   <section class="info">
-    <p class="home-note">拖动宝石查看切面 · 双击回正</p>
-    <div class="light stone-cn"><span class="g" id="stone-cn">坦桑石</span></div>
+    <p class="home-note">Drag to inspect facets · Double-click to reset</p>
+    <div class="light stone-cn"><span class="g" id="stone-cn">Tanzanite</span></div>
     <div class="it soft stone-en" id="stone-en"><span class="g">Zoisite var. Tanzanite</span><span class="g en-dot">·</span><span class="g">Vinca Cut</span></div>
     <img class="gem-div" src="svg/gem-divider.svg" alt="">
-    <div class="soft spec1"><span class="g" id="spec1">长春花形 · 6.26 mm · 1.13 ct · 加热</span></div>
-    <div class="muted spec2"><span class="g" id="spec2">折射率 1.695 · 色散 0.021 · 比重 3.35 · 硬度 6–7</span></div>
+    <div class="soft spec1"><span class="g" id="spec1">Periwinkle · 6.26 mm · 1.13 ct · Heated</span></div>
+    <div class="muted spec2"><span class="g" id="spec2">RI 1.695 · Dispersion 0.021 · SG 3.35 · Hardness 6–7</span></div>
   </section>
 
-  <nav class="nav-row" aria-label="主入口">
-    <a class="btn" id="go-book" href="book.html?p=zoisite&sel=tanzanite&cut=vinca&t=0.45&mm=6.26"><span class="g">定制宝石</span></a>
+  <nav class="nav-row" aria-label="Main actions">
+    <a class="btn" id="go-book" href="book.html?p=zoisite&sel=tanzanite&cut=vinca&t=0.45&mm=6.26"><span class="g">Customize</span></a>
     <img class="nav-sep" src="svg/four-star.svg" alt="">
-    <a class="btn" id="go-card" href="card.html"><span class="g">制作纪念卡</span></a>
+    <a class="btn" id="go-card" href="card.html"><span class="g">Make a card</span></a>
     <img class="nav-sep" src="svg/four-star.svg" alt="">
-    <button class="btn" id="copy" type="button"><span class="g">复制配方</span></button>
+    <button class="btn" id="copy" type="button"><span class="g">Copy recipe</span></button>
   </nav>
 
-  <section class="doors" aria-label="图册入口">
+  <section class="doors" aria-label="Collections">
     <a class="door" href="book.html">
-      <div class="pic"><img src="share/door-sapphire.png" alt="宝石册"></div>
-      <div class="t"><span class="g">宝石册</span><small>选石与切磨</small></div>
+      <div class="pic"><img src="share/door-sapphire.png" alt="Gems"></div>
+      <div class="t"><span class="g">Gems</span><small>Choose a cut</small></div>
     </a>
     <a class="door" href="flowers.html">
-      <div class="pic tulip"><img src="share/door-tulip.png" alt="花册"></div>
-      <div class="t"><span class="g">花册</span><small>搭配宝石花</small></div>
+      <div class="pic tulip"><img src="share/door-tulip.png" alt="Flowers"></div>
+      <div class="t"><span class="g">Flowers</span><small>Design a bloom</small></div>
     </a>
     <a class="door" href="tray.html">
       <div class="pic tray-art"><img src="stills/emerald.png" alt=""></div>
-      <div class="t"><span class="g">宝石盘</span><small>环看整盘宝石</small></div>
+      <div class="t"><span class="g">Tray</span><small>View all angles</small></div>
     </a>
   </section>
 
   <footer class="soft foot-row">
-    <span class="g" id="stat-species">268 种宝石</span>
+    <span class="g" id="stat-species">268 gem types</span>
     <img class="foot-sep" src="svg/four-star.svg" alt="">
-    <span class="g" id="stat-colors">736 个颜色</span>
+    <span class="g" id="stat-colors">736 colors</span>
     <img class="foot-sep" src="svg/four-star.svg" alt="">
-    <span class="g" id="stat-cuts">61 种切工</span>
+    <span class="g" id="stat-cuts">61 cuts</span>
     <div class="ai-help">
-      <a href="llms.txt">和 AI 一起玩</a>
-      <button id="copy-ai" type="button" hidden aria-live="polite">复制玩法</button>
+      <a href="llms.txt">Design with AI</a>
+      <button id="copy-ai" type="button" hidden aria-live="polite">Copy guide</button>
     </div>
   </footer>
 </main>

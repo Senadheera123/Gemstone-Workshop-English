@@ -57,7 +57,7 @@ export function draw(canvas, { id, tone, data, plate, back = false, thumb = fals
   else ctx.drawImage(plate,0,0,400,500);
   const { name, no, date, photo, lines, msg, values: v, flower, color, swatches } = data;
   const [mineral, cut, size, ct, ri, disp, sg, mohs, treatment, by] = v;
-  const maker = treatment + '  /  ' + by;
+  const maker = (globalThis.workshopEnglish?.(treatment) ?? treatment) + '  /  ' + by;
   const inks = {
     A: dark ? ['#f4e0ab','#bfa269','#e8cb8d'] : ['#553c18','#805e2d','#765021'],
     B: dark ? ['#f1dfb7','#e1c392','#f1dfb7'] : ['#291707','#382112','#291707'],
@@ -73,6 +73,8 @@ export function draw(canvas, { id, tone, data, plate, back = false, thumb = fals
   // 先缩字距，再等比缩小。极长的自定义内容仍完整留在自己的栏宽内。
   function text(value, x, y, px, width, align = 'center', fill = ink, tracking = 0, face = serif) {
     if (!value) return;
+    if (value !== by && value !== msg && !lines.includes(value) && globalThis.workshopEnglish)
+      value = globalThis.workshopEnglish(value);
     ctx.save();
     ctx.fillStyle = fill;
     ctx.textAlign = align;

@@ -1,16 +1,25 @@
 <!doctype html>
-<html lang="zh">
+<html lang="en">
 <meta charset="utf-8">
+<script src="./english.js"></script>
+<style>
+html[lang=en] :is(button,a,.g,.lab,.tag,h1,select) {letter-spacing:normal}
+html[lang=en] .brand h1 {font-size:clamp(20px,6vw,28px);padding:0}
+html[lang=en] .lab {width:5.6em;font-size:12px}
+html[lang=en] .tag {overflow-wrap:anywhere;white-space:normal}
+html[lang=en] .nav-row,html[lang=en] #btns {flex-wrap:wrap}
+@media(max-width:560px){html[lang=en] :is(.door,.nav-row button,.nav-row a){font-size:12px}}
+</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>纪念卡 · 宝石花工坊</title>
-<meta name="description" content="宝石花工坊纪念卡：九款双面纪念卡，深浅两色，支持定制切磨署名、赠言与日期，导出 2160×2700 PNG 与 GLB 模型。">
-<meta property="og:title" content="纪念卡 · 宝石花工坊">
-<meta property="og:description" content="九款双面纪念卡，导出 2160×2700 PNG 与 GLB 模型。">
+<title>Keepsake card · Gemstone Workshop</title>
+<meta name="description" content="Personalize a two-sided keepsake card with a name, date and message. Export both sides at 2160 × 2700 pixels.">
+<meta property="og:title" content="Keepsake card · Gemstone Workshop">
+<meta property="og:description" content="Personalize a two-sided keepsake card with a name, date and message. Export both sides at 2160 × 2700 pixels.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://eridanus-multiverse.github.io/Gemstone-Workshop/card.html">
-<meta property="og:image" content="https://eridanus-multiverse.github.io/Gemstone-Workshop/share/cover.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+
+
+
+
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#000000">
 <link rel="icon" type="image/png" sizes="32x32" href="share/favicon-32.png">
@@ -20,60 +29,60 @@
 <link rel="stylesheet" href="cards/studio.css">
 <body class="card-studio">
 <header class="card-top">
-  <a id="return" href="index.html">回工坊</a>
-  <h1>纪念卡</h1>
-  <button id="copy-link" disabled>复制链接</button>
+  <a id="return" href="index.html">Home</a>
+  <h1>Keepsake card</h1>
+  <button id="copy-link" disabled>Copy link</button>
 </header>
 <main class="workspace">
-  <section class="viewer" aria-label="卡片预览">
+  <section class="viewer" aria-label="Card preview">
     <div class="stage" id="stage" aria-busy="true">
       <div class="flipper">
         <div class="face">
-          <canvas id="front" width="1080" height="1350" role="img" aria-label="纪念卡正面"></canvas>
+          <canvas id="front" width="1080" height="1350" role="img" aria-label="Card front"></canvas>
           <div id="slot"><gem-stone eager fill="0.8"></gem-stone></div>
         </div>
-        <div class="face verso"><canvas id="back" width="1080" height="1350" role="img" aria-label="纪念卡背面"></canvas></div>
+        <div class="face verso"><canvas id="back" width="1080" height="1350" role="img" aria-label="Card back"></canvas></div>
       </div>
-      <div id="progress" role="status">正在拍摄作品…</div>
+      <div id="progress" role="status">Rendering…</div>
     </div>
     <div class="turn">
-      <div class="switch" id="flip" aria-label="预览面" role="group">
-        <button data-side="front" aria-pressed="true">正面</button>
-        <button data-side="back" aria-pressed="false">背面</button>
+      <div class="switch" id="flip" aria-label="Side" role="group">
+        <button data-side="front" aria-pressed="true">Front</button>
+        <button data-side="back" aria-pressed="false">Back</button>
       </div>
-      <label class="fire" hidden><input id="fire" type="checkbox">彩光</label>
-      <button id="enlarge" disabled>放大查看</button>
+      <label class="fire" hidden><input id="fire" type="checkbox">Caustics</label>
+      <button id="enlarge" disabled>Enlarge</button>
     </div>
-    <p id="tip">拖动宝石调整角度，双击回正</p>
+    <p id="tip">Drag to rotate, Double-click to reset</p>
   </section>
-  <section class="settings" aria-label="纪念卡设置">
-    <h2 id="subject">宝石花工坊</h2>
+  <section class="settings" aria-label="Card settings">
+    <h2 id="subject">Gemstone Workshop</h2>
     <p id="recipe-label"></p>
     <fieldset id="controls" disabled>
-      <legend>卡片款式</legend>
-      <div id="designs" role="group" aria-label="选择款式"></div>
-      <div id="tones" class="switch" role="group" aria-label="正反面配色">
-        <button data-tone="dark"><i></i><span>深色</span></button>
-        <button data-tone="light"><i></i><span>浅色</span></button>
+      <legend>Design</legend>
+      <div id="designs" role="group" aria-label="Choose design"></div>
+      <div id="tones" class="switch" role="group" aria-label="Paper tone">
+        <button data-tone="dark"><i></i><span>Dark</span></button>
+        <button data-tone="light"><i></i><span>Light</span></button>
       </div>
-      <label class="zoom" for="zoom">主体大小<input type="range" id="zoom" min="65" max="112" value="100"><output for="zoom">100%</output><button id="reset" type="button">重置</button></label>
+      <label class="zoom" for="zoom">Scale<input type="range" id="zoom" min="65" max="112" value="100"><output for="zoom">100%</output><button id="reset" type="button">Reset</button></label>
       <div class="fields">
-        <label><span id="by-label">切磨署名</span><input id="in-by" maxlength="24" placeholder="选填" autocomplete="off"></label>
-        <label>纪念日期<input id="in-date" type="date" min="0100-01-01" max="9999-12-31"></label>
-        <label class="message">赠言 <small id="count"></small><textarea maxlength="40" id="in-msg" placeholder="写下想留在卡片上的话" rows="2"></textarea></label>
+        <label><span id="by-label">Signed by</span><input id="in-by" maxlength="24" placeholder="Optional" autocomplete="off"></label>
+        <label>Date<input id="in-date" type="date" min="0100-01-01" max="9999-12-31"></label>
+        <label class="message">Message <small id="count"></small><textarea maxlength="40" id="in-msg" placeholder="Write a dedication" rows="2"></textarea></label>
       </div>
     </fieldset>
     <div id="downloads">
-      <button class="primary" id="save-pair" disabled>打包正反面 · ZIP</button>
-      <button id="save-front" disabled>存正面</button>
-      <button id="save-back" disabled>存背面</button>
+      <button class="primary" id="save-pair" disabled>Both sides · ZIP</button>
+      <button id="save-front" disabled>Save front</button>
+      <button id="save-back" disabled>Save back</button>
     </div>
-    <div class="export-meta"><span>PNG　2160 × 2700 px</span><button id="save-glb" disabled>下载模型 GLB</button></div>
+    <div class="export-meta"><span>PNG　2160 × 2700 px</span><button id="save-glb" disabled>Save model GLB</button></div>
     <p id="status" role="status"></p>
   </section>
 </main>
-<dialog id="detail" aria-label="放大预览"><button id="close">关闭</button><canvas></canvas></dialog>
-<noscript>请启用 JavaScript 来制作纪念卡。</noscript>
+<dialog id="detail" aria-label="Zoom"><button id="close">Close</button><canvas></canvas></dialog>
+<noscript>Enable JavaScript to create a card. </noscript>
 <script type="importmap">
   { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
 </script>

@@ -26,7 +26,7 @@ let guard;
 let paperSeq = 0, photoSeq = 0, typeSeq = 0, syncTimer, typeTimer;
 const ready = () => !!plates && !adjusting && !rendering && !exporting && !turning && !pendingPhoto;
 by.value = (q.get('by') || '').trim().slice(0,24);
-msg.value = (q.get('msg') ?? '给你一小块会拐弯的光。').slice(0,40);
+msg.value = (q.get('msg') ?? 'A little light, bent just for you.').slice(0,40);
 date.value = parseDateISO(q.get('d')).iso;
 zoom.value = q.get('zoom') || 100;
 

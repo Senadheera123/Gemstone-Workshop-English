@@ -1,16 +1,25 @@
 <!doctype html>
-<html lang="zh">
+<html lang="en">
 <meta charset="utf-8">
+<script src="./english.js"></script>
+<style>
+html[lang=en] :is(button,a,.g,.lab,.tag,h1,select) {letter-spacing:normal}
+html[lang=en] .brand h1 {font-size:clamp(20px,6vw,28px);padding:0}
+html[lang=en] .lab {width:5.6em;font-size:12px}
+html[lang=en] .tag {overflow-wrap:anywhere;white-space:normal}
+html[lang=en] .nav-row,html[lang=en] #btns {flex-wrap:wrap}
+@media(max-width:560px){html[lang=en] :is(.door,.nav-row button,.nav-row a){font-size:12px}}
+</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>宝石册 · 宝石花工坊</title>
-<meta name="description" content="按种翻看 268 种宝石、736 个颜色，挑切工、深浅、大小、处理和包裹体，在浏览器里定制一颗照真实光学渲染的裸石。">
-<meta property="og:title" content="宝石册 · 宝石花工坊">
-<meta property="og:description" content="按种翻看 268 种宝石、736 个颜色，挑切工、深浅、大小、处理和包裹体，在浏览器里定制一颗照真实光学渲染的裸石。">
+<title>Gems · Gemstone Workshop</title>
+<meta name="description" content="Explore the gemstone collection and adjust cut, color depth, size, treatment and inclusions in real time.">
+<meta property="og:title" content="Gems · Gemstone Workshop">
+<meta property="og:description" content="Explore the gemstone collection and adjust cut, color depth, size, treatment and inclusions in real time.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://eridanus-multiverse.github.io/Gemstone-Workshop/book.html">
-<meta property="og:image" content="https://eridanus-multiverse.github.io/Gemstone-Workshop/share/cover.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+
+
+
+
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#010204">
 <link rel="icon" type="image/png" sizes="32x32" href="share/favicon-32.png">
@@ -91,20 +100,20 @@
 <link rel="stylesheet" href="workshop.css">
 <script>if (new URLSearchParams(location.search).has('shot')) document.documentElement.classList.add('capture');</script>
 <body class="book">
-<nav class="wayfinding" aria-label="工坊导航">
-  <a href="index.html"><img src="svg/vinca-seal.svg" alt="">宝石花工坊</a>
-  <a aria-current="page" href="book.html">宝石册</a>
-  <a href="flowers.html">花册</a>
-  <a href="tray.html">宝石盘</a>
+<nav class="wayfinding" aria-label="Workshop navigation">
+  <a href="index.html"><img src="svg/vinca-seal.svg" alt="">Gemstone Workshop</a>
+  <a aria-current="page" href="book.html">Gems</a>
+  <a href="flowers.html">Flowers</a>
+  <a href="tray.html">Tray</a>
 </nav>
 <div class="rail">
-  <button id="browse" aria-haspopup="dialog">查找宝石</button>
+  <button id="browse" aria-haspopup="dialog">Find a gem</button>
   <nav id="shelf"></nav>
 </div>
-<dialog id="catalog" aria-label="查找宝石">
+<dialog id="catalog" aria-label="Find a gem">
   <section>
-    <header><strong>宝石册</strong><button>关闭</button></header>
-    <input type="search" placeholder="输入中文或英文名称" aria-label="搜索名称">
+    <header><strong>Gems</strong><button>Close</button></header>
+    <input type="search" placeholder="Search in English or Chinese" aria-label="Search by name">
     <output aria-live="polite"></output>
     <div class="results"></div>
   </section>
@@ -113,39 +122,39 @@
 <div class="exhibit">
 <header id="head"><h1></h1><p></p></header>
 <div id="stage">
-  <button class="step" id="prev-gem" aria-label="上一颗" hidden>‹</button>
-  <button class="step" id="next-gem" aria-label="下一颗" hidden>›</button>
+  <button class="step" id="prev-gem" aria-label="Previous gem" hidden>‹</button>
+  <button class="step" id="next-gem" aria-label="Next gem" hidden>›</button>
 </div>
 <div id="todo"></div>
 </div>
 <div class="tools">
-<div class="bench-head"><strong id="selected" aria-live="polite">选择宝石</strong><button id="release" hidden>取消选择</button></div>
-<p class="how" id="how">点选宝石或名称，调整切工和大小。</p>
-<section id="bench" aria-label="定制宝石">
-  <div class="brow" id="grouprow"><span class="lab">切工</span><span class="opts" id="cutgroups"></span></div>
+<div class="bench-head"><strong id="selected" aria-live="polite">Select gem</strong><button id="release" hidden>Deselect</button></div>
+<p class="how" id="how">Select a gem to change its cut and size.</p>
+<section id="bench" aria-label="Customize">
+  <div class="brow" id="grouprow"><span class="lab">Cut</span><span class="opts" id="cutgroups"></span></div>
   <div class="brow" id="cutrow"><span class="lab" id="traylab"></span><span class="cutbox"><span class="tray" id="shapes"></span><span class="why" id="cutwhy"></span></span></div>
-  <div class="brow" id="patrow"><span class="lab">亭部</span><span class="opts" id="pats"></span></div>
-  <div class="brow" id="treatrow"><span class="lab">处理</span><span class="opts" id="treats"></span><span class="why" id="treatwhy"></span></div>
-  <div class="brow" id="pshaperow"><span class="lab">形状</span><span class="opts" id="pshapes"></span></div>
-  <div class="brow" id="ptplrow"><span class="lab">样子</span><span class="opts" id="ptpls"></span><button id="reseed">换一颗</button></div>
-  <div class="brow" id="sizerow"><span class="lab">大小</span><span class="dim" id="mmlo"></span><input id="mm" type="range" step="0.1"><span class="dim" id="mmhi"></span><b id="ct"></b></div>
-  <div class="brow" id="bodyrow"><span class="lab">体</span><span class="ctl"><span class="dim">玻璃体</span><input id="body" type="range" min="0" max="1" step="0.005"><span class="dim">奶油体</span><b id="bodyname"></b></span><span class="why"></span></div>
-  <div class="brow" id="silkrow"><span class="lab" id="silklab">丝</span><span class="ctl"><span class="dim" id="silklo">无丝</span><input id="silk" type="range" min="0" max="1" step="0.005"><span class="dim" id="silkhi">满丝</span></span><span class="why"></span></div>
+  <div class="brow" id="patrow"><span class="lab">Pavilion</span><span class="opts" id="pats"></span></div>
+  <div class="brow" id="treatrow"><span class="lab">Treatment</span><span class="opts" id="treats"></span><span class="why" id="treatwhy"></span></div>
+  <div class="brow" id="pshaperow"><span class="lab">Shape</span><span class="opts" id="pshapes"></span></div>
+  <div class="brow" id="ptplrow"><span class="lab">Pattern</span><span class="opts" id="ptpls"></span><button id="reseed">New variation</button></div>
+  <div class="brow" id="sizerow"><span class="lab">Size</span><span class="dim" id="mmlo"></span><input id="mm" type="range" step="0.1"><span class="dim" id="mmhi"></span><b id="ct"></b></div>
+  <div class="brow" id="bodyrow"><span class="lab">Body</span><span class="ctl"><span class="dim">Clear</span><input id="body" type="range" min="0" max="1" step="0.005"><span class="dim">Milky</span><b id="bodyname"></b></span><span class="why"></span></div>
+  <div class="brow" id="silkrow"><span class="lab" id="silklab">Silk</span><span class="ctl"><span class="dim" id="silklo">None</span><input id="silk" type="range" min="0" max="1" step="0.005"><span class="dim" id="silkhi">Dense</span></span><span class="why"></span></div>
   <div id="opalrows" hidden></div>
-  <div id="nextrow" hidden><div class="brow"><span class="lab"></span><button id="op-next">换一颗</button></div></div>
-  <div class="brow" id="sheenrow"><span class="lab" id="sheenlab">游彩</span><span class="dim">淡</span><input id="sheen" type="range" min="0" max="1" step="0.005"><span class="dim">浓</span></div>
-  <div class="brow" id="fissrow"><span class="lab">裂隙</span><span class="ctl"><span class="dim">无</span><input id="fiss" type="range" min="0" max="1" step="0.005"><span class="dim">多</span></span><span class="why"></span></div>
+  <div id="nextrow" hidden><div class="brow"><span class="lab"></span><button id="op-next">New variation</button></div></div>
+  <div class="brow" id="sheenrow"><span class="lab" id="sheenlab">Play of color</span><span class="dim">Faint</span><input id="sheen" type="range" min="0" max="1" step="0.005"><span class="dim">Strong</span></div>
+  <div class="brow" id="fissrow"><span class="lab">Fissures</span><span class="ctl"><span class="dim">None</span><input id="fiss" type="range" min="0" max="1" step="0.005"><span class="dim">Many</span></span><span class="why"></span></div>
   <div id="zbench">
-    <div class="brow"><span class="lab">纹样</span><span id="pat"></span></div>
+    <div class="brow"><span class="lab">Pattern</span><span id="pat"></span></div>
     <div id="zrows"></div>
-    <div class="brow"><span class="lab" id="cutlab">分界</span><div id="cuts"></div></div>
-    <div class="brow"><span class="lab">纹理</span><span class="dim">利落</span><input id="soft" type="range" min="0" max="1" step="0.01"><span class="dim">晕开</span></div>
+    <div class="brow"><span class="lab" id="cutlab">Boundary</span><div id="cuts"></div></div>
+    <div class="brow"><span class="lab">Texture</span><span class="dim">Sharp</span><input id="soft" type="range" min="0" max="1" step="0.01"><span class="dim">Soft</span></div>
   </div>
-  <div class="brow finalize"><span class="lab"></span><button id="take">取出这颗</button><a id="makecard" href="card.html">做纪念卡</a></div>
+  <div class="brow finalize"><span class="lab"></span><button id="take">View stone</button><a id="makecard" href="card.html">Make a card</a></div>
 </section>
-<footer id="foot"><span>浅</span><input id="depth" aria-label="颜色深浅" type="range" min="0" max="1" step="0.001"><span>深</span>
-  <div id="uv"><span>紫外灯</span><button data-m="">关</button><button data-m="lw">长波</button><button data-m="sw">短波</button></div>
-  <div id="light"><span>烛光</span><input id="lamp" aria-label="灯光色温" type="range" min="0" max="1" step="0.001"><span>日光</span><b id="kelvin"></b></div></footer>
+<footer id="foot"><span>Light</span><input id="depth" aria-label="Color depth" type="range" min="0" max="1" step="0.001"><span>Dark</span>
+  <div id="uv"><span>UV</span><button data-m="">Off</button><button data-m="lw">Long</button><button data-m="sw">Short</button></div>
+  <div id="light"><span>Candlelight</span><input id="lamp" aria-label="Temperature" type="range" min="0" max="1" step="0.001"><span>Daylight</span><b id="kelvin"></b></div></footer>
 </div>
 </div>
 <pre id="err"></pre>
@@ -330,7 +339,7 @@ function show(i) {
     return;
   }
   const sp = SPECIES[key], keys = Object.keys(sp.colors).filter(k => !GEMS[k].todo), gs = keys.map(data);
-  $('#head h1').innerHTML = `${sp.cn}<small>${sp.en}</small>`;
+  $('#head h1').innerHTML = `${sp.en}`;
   const biref = span(gs, 'biref');
   $('#head p').textContent = [span(gs, 'ior') && `折射率 ${span(gs, 'ior')}${gs.every(g => g.body || g.room === 'clear') ? '（点测）' : ''}`, span(gs, 'disp') && `色散 ${span(gs, 'disp')}`,
     sp.kind !== 'pearl' && (sp.agg ? '集合体' : biref && biref !== '0' ? `双折射 ${biref}` : '单折射'), `摩氏硬度 ${span(gs, 'hard')}`].filter(Boolean).join(' · ');

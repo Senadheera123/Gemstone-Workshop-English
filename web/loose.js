@@ -44,6 +44,7 @@ export const textSeed = (...text) => { let h = 0x811c9dc5; for (const c of text.
 // 链接里的配方没写号的，照配方、署名、赠言这三段字添一个：谁打开、打开几次都是同一颗。写了号的、不认号的原样还回去。
 // 配方先理成工坊写回的样子再算（空格、逗号怎么打都是同一颗）；裸石页和纪念卡传一样的三段字，两条链接就是同一颗
 export function withSeed(line, by, msg) {
+  line = normalizeRecipe(line);
   if (/种子\s*\d/.test(line)) return line;
   const s = parse(line);
   return numbered(GEMS[s.key]) ? `${line}${line.trim() ? '，' : ''}种子${textSeed(format({ ...s, seed: null }), String(by ?? '').trim(), String(msg ?? '').trim())}` : line;
@@ -80,7 +81,30 @@ export function format(s) {
 }
 
 // 读一行：先认出各个词，石头认出来以后再看切工、亭部、处理、体、丝这颗有没有；没写石头的取宝石册第一颗
+// English comma-separated input is converted at the parser boundary.
+// The canonical format remains readable by the upstream workshop.
+const englishTokens = new Map([
+  ...Object.entries(GEMS).map(([key,g])=>[key.replaceAll('-', ' '),g.cn]),
+  ...Object.keys(CUTN).filter(k=>k!=='emerald').map(k=>[k.replace(/[-_]/g,' '),cutWord(k)]),
+  ['emerald cut','祖母绿切'], ['round','圆形'], ['periwinkle','长春花形'],
+  ['plum blossom','梅花形'], ['white diamond','白钻'], ['heated','有烧'],
+  ['unheated','无烧'], ['no oil','无油'], ['untreated','未处理']
+]);
+const parameters = {depth:'深浅',body:'体',silk:'丝',fissures:'裂隙',seed:'种子'};
+export function normalizeRecipe(line) {
+  if(typeof line!=='string' || !/[a-z]/i.test(line)) return line;
+  return line.split(/[,，;；]/).map(part=>{
+    const token=part.trim().toLowerCase().replace(/[-_]/g,' ').replace(/\s+/g,' ');
+    if(englishTokens.has(token)) return englishTokens.get(token);
+    const size=token.match(/^(\d+(?:\.\d+)?)\s*mm$/);
+    if(size) return size[1]+'毫米';
+    const param=token.match(/^(depth|body|silk|fissures|seed)\s*=?\s*(\d+(?:\.\d+)?)$/);
+    return param ? parameters[param[1]]+param[2] : part;
+  }).join('，');
+}
+
 export function parse(line) {
+  line = normalizeRecipe(line);
   const s = { key: null, cut: null, pattern: '', mm: null, t: 0.5, treatment: null, body: null, silk: null, fiss: null, sheen: null, shape: null, tpl: null, seed: null, skipped: [], unusedCuts: [] }, rest = [], cuts = [], said = {};
   // 空格也隔开词，先把该连着的连上：数和毫米、深浅体丝和后面的数、亭部和图案（「6.26 毫米」「深浅 0.5」还是一个词）
   const ws = String(line ?? '').replace(/(\d)\s+(?=毫米)|(深浅|裂隙|游彩|晕彩|种子|[体丝])\s+(?=[\d.])|(亭部)\s+/g, '$1$2$3').split(/[，,、；;。\s]+/).filter(Boolean);
