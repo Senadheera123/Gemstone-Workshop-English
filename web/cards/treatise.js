@@ -32,7 +32,7 @@ function outline(ctx, figure, x, y, colour) {
 
 // 光路图：照十九世纪光学书的图版排。Fig. 1 是石头，Fig. 2 是一束光在它里面走的路，背面是这页图版的说明。
 export const treatise = {
-  name:'光路图', dark:['墨褐','#30271f'], light:['书页','#eee3cb'], center:123, size:178,
+  name:'Ray diagram', dark:['Sepia','#30271f'], light:['Ivory','#eee3cb'], center:123, size:178,
   inks:{ dark:['#eadcc0','#b59f79','#eadcc0'], light:['#33271d','#7d6245','#33271d'] },
   shade:{ dark:[['#080402c0',8,1.6,4.5],['#08040290',1.8,.4,1]], light:[['#3a261470',8,1.6,4.5],['#3a261466',1.8,.4,1]] },
   glow:[47,200], glyphs:'图版说明入射角反临界全色带散张放大倍白光红紫切磨花瓣石工坊绘金件',
@@ -55,7 +55,7 @@ export const treatise = {
     if (!back) {
       caps('Optical Mineralogy',28,27,12.5,'left',sub);
       caps('Plate '+data.no,372,27,12.5,'right',sub);
-      text('宝石花工坊绘',28,474.5,10.5,120,'left',sub,1.4);
+      text('Gemstone Workshop',28,474.5,10.5,120,'left',sub,1.4);
       text(data.date,372,474.5,11.5,120,'right',sub,.6);
       text('Fig. 1.',36,213,14.5,60,'left',ink,.2,'italic');
       text(flower ? data.flowerRows[1][1]+'  ·  '+data.flowerRows[2][1] : v[2]+'  ·  '+v[3],364,213,14,250,'right',ink,.3,'italic');
@@ -65,17 +65,17 @@ export const treatise = {
         const wide = Math.min(figure.path ? 190 : 138,(figure.path ? 116 : 104)/high);
         drawSection(ctx,figure,{ x:200, y:figure.path?277:284, width:wide, line:ink, faint:sub, beam:ink, dark, text, tint:data.swatches[1] ?? data.swatches[0] });
         // 图例沿着亭部两侧空出来的角排
-        const key = figure.path ? [['A','入射'],['B  C','全反射'],['D','色散']] : [['A','入射'],['B','反射']];
+        const key = figure.path ? [['A','Incident'],['B  C','Total reflection'],['D','Dispersion']] : [['A','Incident'],['B','Reflection']];
         text('Fig. 2.',36,389-key.length*13-3,14.5,60,'left',ink,.2,'italic');
         key.forEach(([sign,word],i) => { const y = 390-(key.length-1-i)*13; text(sign,36,y,12,24,'left',ink,0,'italic'); text(word,63,y,11.5,60,'left',sub,1); });
         const side = [];
-        if (optic.n) side.push(['折射率','n = '+optic.n.toFixed(3)]);
-        if (figure.path) side.push(['临界角',degree(figure.critical)]);
-        if (figure.path && figure.gain > 1) side.push(['色带张角','× '+figure.gain]);
-        if (!figure.path) side.push(['入射角','= 反射角']);
+        if (optic.n) side.push(['RI','n = '+optic.n.toFixed(3)]);
+        if (figure.path) side.push(['Critical angle',degree(figure.critical)]);
+        if (figure.path && figure.gain > 1) side.push(['Spread','× '+figure.gain]);
+        if (!figure.path) side.push(['Incidence','= reflection']);
         side.forEach(([label,value],i) => {
           const y = 389-(side.length-1-i)*16;
-          text(label,276,y,11.5,44,'left',sub,.4); /角/.test(value) ? text(value,364,y,11.5,60,'right',ink,.2) : text(value,364,y,14,60,'right',ink,.1,'italic');
+          text(label,276,y,11.5,44,'left',sub,.4); /reflection/.test(value) ? text(value,364,y,11.5,60,'right',ink,.2) : text(value,364,y,14,60,'right',ink,.1,'italic');
         });
       }
       text(data.name,200,424,32,300,'center',ink,10);
@@ -98,10 +98,10 @@ export const treatise = {
     const signs = { 4:'n', 5:'B – G', 6:'S. G.', 7:'Mohs' };
     const rows = labels.slice(0,9).map((label,i) => [label,v[i],signs[i]]);
     // 花卡头四行换成用料，底下的数目是瓣石的，紧跟在花瓣后面
-    if (flower) rows.splice(0,4,data.flowerRows[0],data.flowerRows[2],['金件',data.metal],data.flowerRows[1]);
-    if (figure?.path) rows.splice(5,0,['临界角',degree(figure.critical),'arcsin (1/n)']);
+    if (flower) rows.splice(0,4,data.flowerRows[0],data.flowerRows[2],['Metal',data.metal],data.flowerRows[1]);
+    if (figure?.path) rows.splice(5,0,['Critical angle',degree(figure.critical),'arcsin (1/n)']);
     if (!flower) rows.push([data.color[0],null]);
-    if (data.origin) rows.push(['产地',data.origin]);
+    if (data.origin) rows.push(['Origin',data.origin]);
     // 三线表：头尾两道粗线，品名底下一道细线
     const gap = 230/rows.length, first = 131+gap/2+1, last = first+(rows.length-1)*gap;
     rule(34,366,131,1.6); rule(34,366,first+gap/2+1,.6); rule(34,366,last+gap/2+4,1.6);
@@ -116,9 +116,9 @@ export const treatise = {
     ctx.save(); ctx.translate(200,430); ctx.rotate(-.008); ctx.translate(-200,-430);
     const parts = data.lines.length > 1 && [...data.msg].length <= 13 && !data.msg.includes('\n') ? [data.msg] : data.lines;
     const most = Math.max(1,...parts.map(s=>[...s].length)), px = Math.min(18,308/most);
-    const signed = '切磨  '+data.by, folded = data.by && span(ctx,signed,'13.5px "Atelier Roman", "Gem Serif", "Songti SC", serif') > 300;
+    const signed = 'Cut by  '+data.by, folded = data.by && span(ctx,signed,'13.5px "Atelier Roman", "Gem Serif", "Songti SC", serif') > 300;
     parts.forEach((part,i) => text(part,200,(folded ? 409.5 : data.by ? 419 : 430)+(i-(parts.length-1)/2)*(folded ? 21 : 24),px,310,'center',ink,Math.min(1.2,308/most-px)));
-    if (folded) halves(data.by).forEach((part,i) => text(i ? part : '切磨  '+part,352,444.5+i*17.5,14,300,'right',sub,1));
+    if (folded) halves(data.by).forEach((part,i) => text(i ? part : 'Cut by  '+part,352,444.5+i*17.5,14,300,'right',sub,1));
     else if (data.by) text(signed,352,460,13.5,300,'right',sub,1);
     ctx.restore();
   },

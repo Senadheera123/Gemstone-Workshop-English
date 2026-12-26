@@ -148,7 +148,8 @@ export async function toGLB(mesh, gem, parsed, line) {
   }
   const out = new THREE.Mesh(geo, mat);
   out.name = `${nameAt(gem, k)}-${CUTN[gem.cut] ?? '珍珠'}`;
-  out.userData = { recipe: line, gem: JSON.parse(JSON.stringify(gem)), mm: [+L.toFixed(3), +W.toFixed(3), +(H * 1000).toFixed(3)], carats: +ct.toFixed(4), generator: '宝石花工坊', ...(iors ? { iors } : {}) };
+  out.name = globalThis.workshopEnglish?.(out.name) ?? out.name;
+  out.userData = { recipe: line, gem: JSON.parse(JSON.stringify(gem)), mm: [+L.toFixed(3), +W.toFixed(3), +(H * 1000).toFixed(3)], carats: +ct.toFixed(4), generator: 'Gemstone Workshop', ...(iors ? { iors } : {}) };
   const buf = await new GLTFExporter().parseAsync(out, { binary: true });
   geo.dispose(); mat.dispose();
   return new Blob([buf], { type: 'model/gltf-binary' });

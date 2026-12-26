@@ -34,12 +34,12 @@ export function cutsFor(g) {
   return [...FACETED, ...extra, ...(g.bumps ? ['botryoidal-cabochon'] : [])];
 }   // bumps：葡萄状的壳（天蓝异极矿），多一种葡萄状
 // 切工面板上的说明字：按 cutsFor 同样顺序判，只写石头本身的道理，不写画法暂未实现的原因
-export const whyNot = g => g.cut === 'pearl' ? '珍珠是贝里长出来的，不切不磨。'
-  : g.phen ? '这层光要圆顶才托得住，切成刻面就碎了。'
-  : g.phantom ? '刻面的倒影会把里面那座小山搅花。'
-  : g.coat ? '那层彩是镀在底下那几个刻面上的，蛋面没有这些面可镀。'
-  : g.body && !g.facet ? (g.silk ? '那道亮光要圆顶才聚成一条。' : '这种料不透亮，刻面闪不起来，向来磨圆顶。')
-  : g.species === 'diamond' ? '钻石切来就是为了闪，磨成圆顶火彩就没了。' : '';
+export const whyNot = g => g.cut === 'pearl' ? 'Pearls grow in shells and are left uncut.'
+  : g.phen ? 'A dome keeps the optical effect visible across the stone.'
+  : g.phantom ? 'Reflections from facets would obscure the phantom inside.'
+  : g.coat ? 'The coating needs flat pavilion facets.'
+  : g.body && !g.facet ? (g.silk ? 'A dome focuses the light into a single band.' : 'This opaque material is polished as a cabochon.')
+  : g.species === 'diamond' ? 'Facets bring out the fire in a diamond.' : '';
 
 // 宝石册底下那根深浅（0–1）↔ k，depthAt 倒过来
 export function tAt(g, k) {

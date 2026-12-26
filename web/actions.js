@@ -4,13 +4,14 @@ export async function copyText(text) {
     await navigator.clipboard.writeText(text);
     return true;
   } catch {
-    window.prompt('请复制下方内容', text);
+    window.prompt('Copy the text below', text);
     return false;
   }
 }
 
 export async function download(blob, name) {
-  if (!blob?.size) throw new Error('未能生成文件');
+  name = globalThis.workshopEnglish?.(name) ?? name;
+  if (!blob?.size) throw new Error('Unable to create the file');
   if (blob.type === 'image/png' && (/iP(hone|ad|od)/.test(navigator.userAgent) ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))) {
     const files = [new File([blob], name, {type: blob.type})];

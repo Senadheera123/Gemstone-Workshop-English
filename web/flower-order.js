@@ -20,7 +20,19 @@ for (const [key, g] of Object.entries(GEMS)) {
   }
 }
 
+// Use readable material names in new URLs and accept earlier design links.
+const linkNames = new Map();
+const originalLabels = new Map();
+for (const label of petals.keys()) {
+  const base = globalThis.workshopEnglish?.(label) ?? label;
+  let name = base;
+  for (let n=2; originalLabels.has(name); n++) name = base+' '+n;
+  linkNames.set(label,name);
+  originalLabels.set(name,label);
+}
+export const petalLink = value => linkNames.get(value) ?? 'original';
 export function petalFor(kind, value) {
+  value = originalLabels.get(value) ?? value;
   const original = KINDS[kind].stones.petal;
   return value === original || petals.has(value) ? value : original;
 }

@@ -102,7 +102,7 @@ const rotate = document.getElementById('rotate');
 rotate.disabled = document.getElementById('reset').disabled = false;
 function spin(on) {
   controls.autoRotate = on;
-  rotate.textContent = on ? '暂停旋转' : '自动旋转';
+  rotate.textContent = on ? 'Pause' : 'Auto-rotate';
   rotate.setAttribute('aria-pressed',String(on));
 }
 spin(!shot && !matchMedia('(prefers-reduced-motion: reduce)').matches);

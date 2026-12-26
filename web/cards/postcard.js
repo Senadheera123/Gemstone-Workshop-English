@@ -10,10 +10,10 @@ const petals = ['M18.4 16.6C15.2 12.2 11.8 6.8 15.4 3.8C18.2 2 21.8 2 24.6 3.8C2
   'M16.27 20.47C11.1 22.15 4.91 23.72 3.17 19.37C2.32 16.15 3.44 12.73 6.01 10.62C9.98 8.12 14.07 13.02 17.26 17.43'];
 
 export const postcard = {
-  name:'明信片', dark:['松烟','#28342f'], light:['奶油','#efe3ca'], center:190, size:262,
+  name:'Postcard', dark:['Soot','#28342f'], light:['Cream','#efe3ca'], center:190, size:262,
   inks:{ dark:['#ece3c9','#aeb59c','#dd9a82'], light:['#3f3022','#75634b','#a34634'] },
   shade:{ dark:[['#050b08b8',17,3,11],['#050b08d0',4,.8,2.4]], light:[['#23392c66',17,3,11],['#1f33288c',4,.8,2.4]] },
-  glow:[34,384], glyphs:'明信片宝石花工坊切磨',
+  glow:[34,384], glyphs:'Postcard Gemstone Workshop Cut by',
   paint({ ctx, data, dark, back, ink, sub, accent, labels, text }) {
     const { flower, values:v } = data;
     if (!back) {
@@ -46,7 +46,7 @@ export const postcard = {
     if (flower) {
       ctx.save(); ctx.translate(-20,-21); ctx.strokeStyle = print; ctx.lineWidth = .9; ctx.stroke(new Path2D(petals.join(''))); ctx.restore();
     } else drawPlan(ctx,data.optic,0,-1,19,print,.62);
-    text(flower ? '宝石花' : v[3],0,31,flower ? 10 : 14.5,54,'center',pale,flower ? 2 : .3);
+    text(flower ? 'Gem flower' : v[3],0,31,flower ? 10 : 14.5,54,'center',pale,flower ? 2 : .3);
     ctx.restore();
     // 日戳
     ctx.save(); ctx.translate(260,83); ctx.rotate(-.17); ctx.globalAlpha = .86;
@@ -57,7 +57,7 @@ export const postcard = {
     message.forEach((line,i) => text(line,28,172+i*step,18.5,148,'left',ink,.4));
     if (data.by) {
       const name = [...data.by], half = Math.ceil(name.length/2), parts = name.length > 10 ? [name.slice(0,half),name.slice(half)] : [name];
-      text('切磨',28,460-parts.length*21,13,60,'left',sub,1.4);
+      text('Cut by',28,460-parts.length*21,13,60,'left',sub,1.4);
       parts.forEach((part,i) => text(part.join(''),28,461+(i-parts.length+1)*21,18,148,'left',ink,.6));
     }
 
@@ -65,9 +65,9 @@ export const postcard = {
     const rule = dark ? '#aeb59c70' : '#75634b80', left = 203, right = 372;
     const two = (a,b) => [[labels[a],v[a]],[labels[b],v[b]]];
     const [title,petal,heart] = data.flowerRows;   // 花卡：花名、花心、金件、花瓣，瓣石的物性跟在花瓣后面，七条线正好写满
-    const rows = flower ? [[title],[heart],...(data.metal ? [[['金件',data.metal]]] : []),[petal],two(4,5),two(6,7),[[labels[8],v[8]]]]
+    const rows = flower ? [[title],[heart],...(data.metal ? [[['Metal',data.metal]]] : []),[petal],two(4,5),two(6,7),[[labels[8],v[8]]]]
       : [[[null,v[0]]],[[labels[1],v[1]]],two(2,3),two(4,5),two(6,7),
-      [[labels[8],v[8]],...(data.origin ? [['产地',data.origin]] : [])],[[data.color[0],null]]];
+      [[labels[8],v[8]],...(data.origin ? [['Origin',data.origin]] : [])],[[data.color[0],null]]];
     for (let i=0; i<7; i++) {
       const y = 168+i*39;
       ctx.beginPath(); ctx.moveTo(left,y+14); ctx.lineTo(right,y+14); ctx.strokeStyle = rule; ctx.lineWidth = .8; ctx.stroke();

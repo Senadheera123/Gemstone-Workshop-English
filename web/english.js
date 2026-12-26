@@ -1507,7 +1507,31 @@ const labels = {
   "星光靠里面的丝，一烧丝就化了，这种不烧。": "Heating would destroy the silk that creates the star.",
   "每种花开足一朵。点哪一朵，它慢慢合成花苞；再点一下，慢慢开。": "Tap a flower to close it into a bud. Tap again to see it bloom.",
   "宝石": "Gem",
-  "铃兰花": "Lily of the valley"
+  "铃兰花": "Lily of the valley",
+  "干邑钻": "Cognac diamond",
+  "茶晶": "Smoky quartz",
+  "墨晶": "Morion",
+  "芬达石": "Fanta garnet",
+  "薄荷榴石": "Mint garnet",
+  "阳绿": "Bright green jadeite",
+  "白玉": "White jade",
+  "樱桃欧泊": "Cherry opal",
+  "肉红玉髓": "Carnelian",
+  "粉色蓝宝石": "Pink sapphire",
+  "绿色绿柱石": "Green beryl",
+  "薰衣草尖晶": "Lavender spinel",
+  "玫瑰金": "Rose gold",
+  "铂金": "Platinum",
+  "珍珠铃": "Pearl bell",
+  "贝母铃": "Shell bell",
+  "白光": "White light",
+  "角": "Angle",
+  "认不出石头": "Unknown stone",
+  "每帧中位": "Median frame",
+  "毫秒": "ms",
+  "编一颗": "Create a stone",
+  "刻面": "Faceted",
+  "粉碧玺": "Pink tourmaline"
 };
 
 // Translate display strings only. Recipe tokens, input values and URL parameters stay intact.

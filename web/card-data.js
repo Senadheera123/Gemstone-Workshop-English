@@ -190,7 +190,18 @@ export function samplePalette(image) {
     .map(hex => [hex, pleoHueName(hex)]);
 }
 
-export function cardFields(card, { by, msg, date, palette, photo, zoom }) {
+// Translate before measuring text, including the vertical letter design.
+// Keep personal dedications and signatures verbatim.
+export function cardFields(...args) {
+  const data = rawCardFields(...args);
+  const en = globalThis.workshopEnglish ?? (v=>v);
+  for(const key of ['name','cut','weight','dims','metal','origin','optic']) data[key]=en(data[key]);
+  data.values=data.values.map((v,i)=>i===9?v:en(v));
+  data.color=data.color.map(en);
+  data.flowerRows=data.flowerRows.map(([key,v])=>[en(key),key==='署名'?v:en(v)]);
+  return data;
+}
+function rawCardFields(card, { by, msg, date, palette, photo, zoom }) {
   const { y, m, d, iso } = date;
   const row = Object.fromEntries(card.rows);
   const roman = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'][m - 1];

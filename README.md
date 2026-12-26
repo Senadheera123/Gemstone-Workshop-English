@@ -2,7 +2,7 @@
 
 Cut a gemstone, watch a flower open or make a two-sided keepsake card. This is an English adaptation of [Gemstone Workshop by Eridanus-Multiverse](https://github.com/Eridanus-Multiverse/Gemstone-Workshop). The original renderer uses Three.js and WebGL2.
 
-[Original Chinese README](README.zh.md) · [Recipe guide for AI](web/llms.txt) · [Change history in Chinese](CHANGELOG.md)
+[English recipes](docs/recipe.md) · [Recipe guide for AI](web/llms.txt) · [Change history](CHANGELOG.md)
 
 ## Run locally
 
@@ -58,7 +58,11 @@ Elements share a WebGL context. Dragging rotates a stone, `spin` enables rotatio
 
 The renderer traces refraction and internal reflections, models wavelength-dependent dispersion and uses optical absorption along each light path. Cabochons and pearls have specialized shaders. The preview is a simulation. Lighting differs between pages, grades depend on color depth, and crystal opal can be hard to see on black. Fine zoning adjustments are omitted from one-line recipes. The GLB stores many optical effects as metadata, so another viewer may show a different result.
 
-The English edition adds interface labels, translated flower descriptions, card text, an AI guide and English input aliases. Copied recipes preserve the original Chinese syntax for compatibility. Some specialist terms and decorative lettering may remain in Chinese. The original engineering notes are available in Chinese for [recipes](docs/recipe.md), [data](docs/data.md), [embedding](docs/element.md), [studio lighting](docs/studio.md) and [sources](docs/sources.md).
+Copy recipe produces English text. Existing Chinese recipe links remain supported. See the English guides for [recipes](docs/recipe.md), [data](docs/data.md), [embedding](docs/element.md), [studio lighting](docs/studio.md) and [sources](docs/sources.md).
+
+## Check the translation
+
+With Node 24 or later, run `node tools/check-english.mjs` from the repository root. Add `--all-cuts` for a longer check of every compatible stone and cut.
 
 ## Attribution and licenses
 

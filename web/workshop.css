@@ -138,7 +138,7 @@ html:not(.capture) {
     .index .stone-cn { font-size:37px; letter-spacing:.34em; padding-left:.34em }
     .index .stone-en { font-size:20px; margin:7px 0 21px }
     .index .info .home-note { display:none }
-    .index .stone-wrap::after { content:'拖动宝石查看切面 · 双击回正'; font:12px system-ui; color:#c7bbab; letter-spacing:.08em; position:absolute; inset:auto 0 0 }
+    .index .stone-wrap::after { content:'Drag to rotate · Double-click to reset'; font:12px system-ui; color:#c7bbab; letter-spacing:.08em; position:absolute; inset:auto 0 0 }
     .index .nav-row { grid-area:4/2; align-self:start; margin:27px 0 36px }
     .index .doors { grid-column:1/-1; margin-top:18px }
     .index .info { padding-top:50px }

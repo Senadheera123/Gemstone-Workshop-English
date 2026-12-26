@@ -105,7 +105,7 @@ const { gem: g, parsed: s, line, mesh } = stone, e = toEdits(s), k = depthAt(g, 
 const [L, W, ct] = carats(mesh, g, s.mm), name = (g.synth ? '合成' : '') + nameAt(g, k), grade = g.synth ? '' : gradeAt(g, k), pat = PATS[g.cut]?.[g.pattern];
 const [treat, code] = treatCard(g);   // 处理那行的字和 AGTA 代码（loose.js）
 const span = v => [v].flat().join('–'), biref = +[g.biref ?? 0].flat().at(-1);
-const optics = [g.ior != null && `折射率 ${span(g.ior)}`, g.disp != null && `色散 ${span(g.disp)}`, g.kind !== 'pearl' && (g.agg ? '集合体' : biref ? `双折射 ${span(g.biref)}` : '单折射'),
+const optics = [g.ior != null && `折射率 ${span(g.ior)}`, g.disp != null && `色散 ${span(g.disp)}`, g.kind !== 'pearl' && (g.agg ? 'Aggregate' : biref ? `双折射 ${span(g.biref)}` : 'Isotropic'),
   g.hard != null && `硬度 ${span(g.hard)}`, g.sg && `比重 ${g.sg}`, g.from && `产地 ${g.from}`].filter(Boolean).join(' · ');
 $('#card').innerHTML = [`<h1>${name}${grade ? `<small>${grade}</small>` : ''}</h1>`,
   CUTN[g.cut] && `<p>${CUTN[g.cut]}${pat ? ` · 亭部${pat}` : ''}</p>`,
@@ -115,7 +115,7 @@ $('#card').innerHTML = [`<h1>${name}${grade ? `<small>${grade}</small>` : ''}</h
   `<p class="dim">${optics}</p>`,
   `<div id="btns">${numbered(g) ? '<button id="reseed">换一颗</button>' : ''}<button id="copy">复制配方</button><button id="save">透明 PNG</button><button id="glb">模型 GLB</button><a id="makecard" href="card.html">做纪念卡</a></div>`].filter(Boolean).join('');
 
-for (const [label, words] of [['未用切工', s.unusedCuts], ['认不出', s.skipped]]) {
+for (const [label, words] of [['Unused cut', s.unusedCuts], ['Unrecognized', s.skipped]]) {
   if (!words.length) continue;
   const note = document.createElement('p');
   note.className = 'dim';
@@ -131,9 +131,9 @@ $('#makecard').onclick = toCard;
 async function run(button, action) {
   const label = button.textContent;
   button.disabled = true;
-  button.textContent = '处理中…';
-  try { button.textContent = await action() ? '已复制' : '完成'; }
-  catch { button.textContent = '请重试'; }
+  button.textContent = 'Working…';
+  try { button.textContent = await action() ? 'Copied' : 'Done'; }
+  catch { button.textContent = 'Try again'; }
   finally {
     setTimeout(() => { button.textContent = label; button.disabled = false; }, 1400);
   }

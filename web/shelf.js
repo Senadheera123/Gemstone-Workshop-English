@@ -22,7 +22,7 @@ export function shelf({ pages, labels, pick, title }) {
       b.hidden = term ? !match.includes(term) : !!item;
       if (!b.hidden) ++n;
     }
-    count.textContent = n ? n + (term?' 个匹配结果':' 个分类') : '没有找到，换个名称试试';
+    count.textContent = n ? n + (term?' 个匹配结果':' 个分类') : 'No matches, Try another name';
   }
   search.oninput = filter;
   search.onkeydown = e => {

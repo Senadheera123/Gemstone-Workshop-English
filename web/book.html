@@ -197,7 +197,7 @@ const live = k => Object.values(SPECIES[k].colors).some(v => !v.todo);
 const PAGES = [...Object.keys(SPECIES).filter(live), ...Object.keys(SPECIES).every(live) ? [] : ['later']];   // 全做完了就不留空页
 const SIZE = 0.62, SX = 1.1, SY = 1.3, ELEV = 68, DEG = Math.PI / 180;
 let uv = ['lw', 'sw'].includes(q.get('uv')) ? q.get('uv') : null;
-const UVN = { lw: '长波', sw: '短波' }, AFTER = 4;   // 磷光按 e^(−t/4 秒) 退
+const UVN = { lw: 'Long', sw: 'Short' }, AFTER = 4;   // 磷光按 e^(−t/4 秒) 退
 const after = {};   // 颜色名 → 短波关掉的时刻
 // 开关紫外灯：屋子换掉（丝绒也跟着暗），黑屋里发光的石头本来就会在眼里晕开一圈，泛光放低门槛。
 // 门槛按最亮的那一路比（见 flare），纯红的荧光过 2.4 才晕，跟原先按亮度比 0.5 时一样大
@@ -246,18 +246,18 @@ const mmText = ([L, W, ct]) => `${W / L > 0.97 ? L.toFixed(1) : `${L.toFixed(1)}
 // 光：烛光 1900K 到日光 6500K，按色温倒数走（眼睛觉得均匀）；变石按这个从日光的颜色挪到烛光的颜色
 const kelvin = u => 1900 * (6500 / 1900) ** u;
 const warmth = u => (1e6 / kelvin(u) - 1e6 / 6500) / (1e6 / 1900 - 1e6 / 6500);
-const lampName = T => T < 2200 ? '烛光' : T < 3300 ? '灯泡' : T < 5000 ? '暖白灯' : '日光';
+const lampName = T => T < 2200 ? 'Candlelight' : T < 3300 ? 'Incandescent' : T < 5000 ? 'Warm white' : 'Daylight';
 
 import { shelf, accessBench } from './shelf.js';
 $('#shelf').append(...PAGES.map((k, i) => {
-  const b = el('button', '', k === 'later' ? '还没做的' : SPECIES[k].cn);
+  const b = el('button', '', k === 'later' ? 'Coming soon' : SPECIES[k].cn);
   b.onclick = () => { show(i); document.body.scrollTop = 0; };
   return b;
 }));
 const showIndex = shelf({
-  pages:PAGES, title:'宝石种类',
+  pages:PAGES, title:'Gem families',
   labels(k) {
-    if (k === 'later') return [['还没做的','']];
+    if (k === 'later') return [['Coming soon','']];
     const sp = SPECIES[k];
     return [[sp.cn,k+' '+sp.en], ...Object.entries(sp.colors).filter(([,v])=>!v.todo)
       .map(([key,v])=>[v.cn, key.replaceAll('-',' ')+' '+(v.names || []).flat().join(' '), key])];
@@ -342,7 +342,7 @@ function show(i) {
   $('#head h1').innerHTML = `${sp.en}`;
   const biref = span(gs, 'biref');
   $('#head p').textContent = [span(gs, 'ior') && `折射率 ${span(gs, 'ior')}${gs.every(g => g.body || g.room === 'clear') ? '（点测）' : ''}`, span(gs, 'disp') && `色散 ${span(gs, 'disp')}`,
-    sp.kind !== 'pearl' && (sp.agg ? '集合体' : biref && biref !== '0' ? `双折射 ${biref}` : '单折射'), `摩氏硬度 ${span(gs, 'hard')}`].filter(Boolean).join(' · ');
+    sp.kind !== 'pearl' && (sp.agg ? 'Aggregate' : biref && biref !== '0' ? `双折射 ${biref}` : 'Isotropic'), `摩氏硬度 ${span(gs, 'hard')}`].filter(Boolean).join(' · ');
   const todo = Object.values(sp.colors).filter(v => v.todo).map(v => v.cn);
   $('#todo').textContent = todo.length ? `还没做样子：${todo.join('、')}` : '';
   $('#light').style.display = gs.some(g => g.change) && !uv ? '' : 'none';
@@ -431,7 +431,7 @@ function fit() {
 }
 
 function uvNote(g) {
-  const read = stone => reading(stone, uv) ?? '未记录';
+  const read = stone => reading(stone, uv) ?? 'Unspecified';
   if (g.uv || !g.zones) return read(g);
   const values = zoneLayout(g.zones).keys.map(key => read(GEMS[key]));
   return [...new Set(values)].join('／');
@@ -475,8 +475,8 @@ $('#take').onclick = () => {
 $('#mm').oninput = e => { edits[selKey] = { ...edits[selKey], mm: +e.target.value }; const s = stones.find(x => x.key === selKey); if (s) s.g = data(selKey); retint(); };
 
 // ---------------- 调色台
-const PAT = { half: '对半', three: '三段', core: '芯皮', stripes: '条纹' };
-const LABS = { half: ['第一段', '第二段'], three: ['第一段', '第二段', '第三段'], core: ['芯', '夹层', '皮'], stripes: ['第一色', '第二色', '第三色'] };
+const PAT = { half: 'Halves', three: 'Thirds', core: 'Core & rim', stripes: 'Stripes' };
+const LABS = { half: ['First', 'Second'], three: ['First', 'Second', 'Third'], core: ['Core', 'Middle', 'Rim'], stripes: ['Color 1', 'Color 2', 'Color 3'] };
 const RANGE = { half: [-0.85, 0.85], three: [-0.85, 0.85], core: [0.1, 0.95], stripes: [0.15, 1] };
 // 换纹样：颜色尽量留着，不够就从这种石头的颜色里补
 function fresh(type, z, pal) {
@@ -519,7 +519,7 @@ const GROUPS = { 经典: ['brilliant', 'oval', 'cushion', 'pear', 'marquise', 't
 let opened = [];
 const HMAX = 3.2, hazeOf = g => Math.max(0, ...[g.haze ?? 0].flat());
 const hmaxOf = key => GEMS[key].body || GEMS[key].room === 'clear' ? 3 * hazeOf(GEMS[key]) : HMAX;   // 半透明的（写 body 的、进透光那间的）：线拉到头是库里那么浓的三倍，拉到底是玻璃体
-const bodyName = h => h < 0.12 ? '玻璃体' : h < 0.7 ? '冰体' : '奶油体';
+const bodyName = h => h < 0.12 ? 'Clear' : h < 0.7 ? 'Icy' : 'Milky';
 // 改体、改丝：只换数，不用重做石头；小裸石跟着一起换（拖完再画，拖的时候不卡）
 let thumbTimer = 0;
 function setEdit(patch) {
@@ -544,7 +544,7 @@ function bench() {
   const box = $('#bench'), g = selKey && data(selKey), cuts = g ? cutsFor(g) : [], bodyOK = g && g.cut !== 'pearl' && !g.opaque;
   $('#how').hidden = !!g;
   $('#release').hidden = !g;
-  if (!g) $('#selected').textContent = '选择宝石';
+  if (!g) $('#selected').textContent = 'Select gem';
   box.style.display = g ? 'block' : 'none';   // 每颗都有大小那一行
   if (!g) return;
   // 体：玻璃体（几乎不散）→ 冰体 → 奶油体，线上走的是每厘米散开几成；丝：几成的格里长着针，满丝是这种石头现实里丝最密的样子
@@ -566,17 +566,17 @@ function bench() {
     r.querySelector('.ctl').style.display = ok ? '' : 'none';
     w.textContent = ok ? '' : msg; w.style.display = !ok && msg ? '' : 'none';
   };
-  rowWhy('#bodyrow', bodyOK, g.opaque && g.cut !== 'pearl' ? '不透光，体没得调。' : '');
+  rowWhy('#bodyrow', bodyOK, g.opaque && g.cut !== 'pearl' ? 'Opaque, Fixed body. ' : '');
   if (bodyOK) {
     $('#body').value = (hazeOf(g) / hmaxOf(selKey)) ** (1 / 2.5);
     $('#bodyname').textContent = bodyName(hazeOf(g));
     $('#body').oninput = e => { const h = hmaxOf(selKey) * (+e.target.value) ** 2.5; setEdit({ haze: h, autoHaze: false }); $('#bodyname').textContent = bodyName(h); };
   }
   const fluid = !!g.silk?.fluid, tube = !!g.silk?.tube, silkOK = !!(g.silk || g.rutile || g.phantom) && !g.synth;
-  $('#silklab').textContent = fluid ? '包体' : tube ? '管' : '丝';
-  $('#silklo').textContent = fluid ? '净' : tube ? '无管' : '无丝';
-  $('#silkhi').textContent = fluid ? '满' : tube ? '满管' : '满丝';
-  rowWhy('#silkrow', silkOK, g.synth && (nat.silk || nat.rutile || nat.phantom) ? '炉子里长的，没有天然的丝。' : '');   // 合成的没有丝（裂隙那行 fissOK 也不给）
+  $('#silklab').textContent = fluid ? 'Inclusions' : tube ? 'Tubes' : '丝';
+  $('#silklo').textContent = fluid ? 'Clean' : tube ? 'None' : 'None';
+  $('#silkhi').textContent = fluid ? 'Full' : tube ? 'Dense' : 'Dense';
+  rowWhy('#silkrow', silkOK, g.synth && (nat.silk || nat.rutile || nat.phantom) ? 'Synthetic stones lack natural silk.' : '');   // 合成的没有丝（裂隙那行 fissOK 也不给）
   if (silkOK) {
     if (g.silk) {
       $('#silk').value = g.silk.fill / g.silk.max;
@@ -598,7 +598,7 @@ function bench() {
   }
   // 裂隙：透明的刻面石才有；线上是这颗现在的量（铅玻璃充填的红宝石不低于它的下限）
   const fOK = fissOK(g, g.cut);
-  rowWhy('#fissrow', fOK, g.synth && fissOK(nat, g.cut) ? '炉子里长的，没有天然的裂隙。' : '');
+  rowWhy('#fissrow', fOK, g.synth && fissOK(nat, g.cut) ? 'Synthetic stones lack natural fissures.' : '');
   if (fOK) {
     $('#fiss').value = fissOf(g);
     $('#fiss').oninput = e => setEdit({ fiss: Math.max(+e.target.value, g.fissMin ?? 0) });
@@ -610,7 +610,7 @@ function bench() {
   if (opened[0] !== selKey || !groups.some(([n]) => n === opened[1])) opened = [selKey, (groups.find(([, l]) => l.includes(g.cut)) ?? groups[0])?.[0]];
   opts('#grouprow', '#cutgroups', cuts.length > 1 && groups.length > 1 ? groups.map(([n]) => [n, n]) : [], opened[1], v => { opened[1] = v; bench(); thumbs(); });
   const cWhy = whyNot(g);
-  $('#traylab').textContent = groups.length > 1 ? '' : '切工';
+  $('#traylab').textContent = groups.length > 1 ? '' : 'Cut';
   $('#cutrow').style.display = cuts.length > 1 || cWhy ? '' : 'none';
   $('#shapes').style.display = cuts.length > 1 ? '' : 'none';
   $('#cutwhy').textContent = cWhy;
@@ -641,12 +641,12 @@ function bench() {
     return option;
   }));
   // 亭部（梅花形磨星……）换几何，原地重做；处理只换数（多色性、标注），跟着重新上色
-  opts('#patrow', '#pats', PATS[g.cut] ? [['', '无'], ...Object.entries(PATS[g.cut])] : [], g.pattern ?? '', v => {
+  opts('#patrow', '#pats', PATS[g.cut] ? [['', 'None'], ...Object.entries(PATS[g.cut])] : [], g.pattern ?? '', v => {
     edits[selKey] = { ...edits[selKey], pattern: v };
     const s = stones.find(x => x.key === selKey);
     if (s) { s.g = data(selKey); rebuild(s); }
     bench(); retint(); thumbs(); });
-  const tk = Object.keys(g.treats ?? {}), tWhy = !tk.length && SPECIES[g.species].treats && g.silk ? '星光靠里面的丝，一烧丝就化了，这种不烧。' : '';
+  const tk = Object.keys(g.treats ?? {}), tWhy = !tk.length && SPECIES[g.species].treats && g.silk ? 'Heating would destroy the silk that creates the star.' : '';
   opts('#treatrow', '#treats', tk.map(v => [v, v]), g.treatment ?? tk[0], v => { setEdit({ treatment: v }); bench(); });
   $('#treatrow').style.display = tk.length || tWhy ? '' : 'none';
   $('#treats').style.display = tk.length ? '' : 'none';
@@ -657,7 +657,7 @@ function bench() {
   opts('#pshaperow', '#pshapes', shapesFor(selKey).map(v => [v, SHAPEN[v]]), shp, v => setShape({ shape: v, tpl: v === 'baroque' ? g.tpl ?? tpls[0] : undefined }));
   opts('#ptplrow', '#ptpls', shp === 'baroque' ? tpls.map(v => [v, TPLN[v]]) : [], g.tpl ?? tpls[0], v => setShape({ tpl: v }));
   if (shp === 'semi-baroque') $('#ptplrow').style.display = '';   // 半巴洛克没有样子可挑，只留「换一颗」
-  $('#ptplrow .lab').textContent = shp === 'baroque' ? '样子' : '';
+  $('#ptplrow .lab').textContent = shp === 'baroque' ? 'Pattern' : '';
   $('#reseed').onclick = () => setShape({ seed: ((shapeOf(g)?.seed ?? 1) + Math.floor(Math.random() * 9998)) % 9999 + 1 });   // 1–9999，跟现在这颗一定不一样
   $('#zbench').style.display = g.zones ? '' : 'none';
   if (!g.zones) return;
@@ -681,7 +681,7 @@ function bench() {
     r.append(el('span', 'lab', lab), tray);
     return r;
   }));
-  $('#cutlab').textContent = z.type === 'stripes' ? '疏密' : '分界';
+  $('#cutlab').textContent = z.type === 'stripes' ? 'Density' : 'Boundary';
   const [lo, hi] = RANGE[z.type];
   $('#cuts').replaceChildren(...(z.type === 'stripes' ? [z.width] : z.at).map((v, i) => {
     const inp = el('input');
@@ -826,7 +826,7 @@ async function paint(s, now, dt, live) {
     gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
     perf.push(performance.now() - start);
     if (perf.length === 24) { m.material.defines.PERFX = 1; m.material.needsUpdate = true; }
-    if (perf.length === 25) console.log('perf 每帧中位', perf.slice(1, 24).sort((a,b) => a-b)[11], '毫秒，编一颗', perf[24]);
+    if (perf.length === 25) console.log('perf 每帧中位', perf.slice(1, 24).sort((a,b) => a-b)[11], 'ms, Create a stone', perf[24]);
   }
 }
 async function frame(now) {

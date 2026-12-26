@@ -49,7 +49,7 @@ html[lang=en] .nav-row,html[lang=en] #btns {flex-wrap:wrap}
   }
   #stage { position: relative; flex: 1; min-height: max(240px, 45vh); overflow: hidden; }
   #stage[aria-busy=true]::after {
-    content:'正在准备花朵…'; position:absolute; inset:0; display:grid; place-items:center;
+    content:'Preparing flowers…'; position:absolute; inset:0; display:grid; place-items:center;
     background:#010204b8; color:#e5d4a6; letter-spacing:.12em; pointer-events:none;
   }
   #stage canvas { width:100%; height:100%; position:absolute; inset:0; display: block; pointer-events: none; }
@@ -111,7 +111,7 @@ import { touchStudio, studio, rooms, velvet, WORLD, flare } from './studio.js';
 import { KINDS, rollHead, prepareHead, headMesh, rand } from './flower.js';
 import { findStone, cutFor } from './stone.js';
 import { Turn, turnPad } from './turn.js';
-import { order, petals, petalColor } from './flower-order.js';
+import { order, petals, petalColor, petalLink } from './flower-order.js';
 
 const $ = s => document.querySelector(s);
 const say = s => { $('#err').textContent += s + '\n'; };
@@ -119,7 +119,7 @@ addEventListener('error', e => say(e.message));
 const q = new URLSearchParams(location.search), shot = q.has('shot');
 const TRY = q.get('try')?.split(',').map(t => t.split(':').map(Number));   // 试合拢的姿势：?try=62:12,68:20 一朵一个 [翘, 扭]（度），都摆成花苞
 const STAGES = TRY ? TRY.map(() => 0) : (q.get('b') ?? '0,0.5,1').split(',').map(Number), ELEV = +(q.get('elev') ?? 62);
-const NAME = b => b <= 0.02 ? '花苞' : b >= 0.98 ? '全开' : '半开';
+const NAME = b => b <= 0.02 ? 'Bud' : b >= 0.98 ? 'Open' : 'Half open';
 const ABOUT = {
   forgetmenot: "Five sky-blue petals curl around a yellow center as the bud closes.",
   sakura: "Each of the five petals has a tiny notch. Fine gold stamens carry yellow stones, and the gold sepals curl back as the flower opens.",
@@ -174,15 +174,15 @@ function syncURL() {
 }
 function displayShade(k, color) {
   const { petal, label, t } = color;
-  q.set('petal', petal);
+  q.set('petal', petalLink(petal));
   q.set('t', t);
   const design = KINDS[k].stones;
   const original = petal === design.petal && t === designShade.t;
   picker.value = petal;
   picker.options[0].textContent = '原配 · ' + designShade.label;
   depth.setAttribute('aria-valuetext', label + ' ' + Math.round(100 * t) + '%');
-  $('#about').textContent = original ? ABOUT[k] : '花瓣用' + label + '。' + (design.center ? '花心用' + design.center + '。' : '');
-  $('#makecard').href = 'card.html?' + new URLSearchParams({ f: k, petal, t });
+  $('#about').textContent = original ? ABOUT[k] : 'Petals in' + label + '。' + (design.center ? 'Center in' + design.center + '。' : '');
+  $('#makecard').href = 'card.html?' + new URLSearchParams({ f: k, petal: petalLink(petal), t });
 }
 function choose(k, comparison) {
   const all = k === 'all';
@@ -205,7 +205,7 @@ function choose(k, comparison) {
   }
   syncURL();
 }
-picker.onchange = () => { q.set('petal', picker.value); q.delete('t'); show(kind); };
+picker.onchange = () => { q.set('petal', petalLink(picker.value)); q.delete('t'); show(kind); };
 depth.onpointerdown = () => {
   const about = $('#about');
   about.style.minHeight = about.offsetHeight + 'px';
@@ -257,7 +257,7 @@ async function build(k, id) {
   const all = k === 'all', ST = q.get('st')?.split(',');   // ?st=粉晶,日长石 一朵换一种石头，都开足
   const items = all ? Object.keys(KINDS).map(kk => ({ kk, b: 1 })) : ST ? ST.map(st => ({ kk: k, b: 1, st })) : STAGES.map(b => ({ kk: k, b }));
   $('#about').style.minHeight = '';
-  $('#title').textContent = all ? '花册' : KINDS[k].cn;
+  $('#title').textContent = all ? 'Flowers' : KINDS[k].cn;
   $('#about').textContent = all ? '每种花开足一朵。点哪一朵，它慢慢合成花苞；再点一下，慢慢开。' : ABOUT[k] ?? '';
   choose(k, ST);
   COLS = all ? 3 : ST ? Math.min(3, items.length) : items.length; ROWS = Math.ceil(items.length / COLS);
@@ -298,7 +298,7 @@ async function build(k, id) {
     stage.append(tag);
     tag.tabIndex = 0;
     tag.setAttribute('role','button');
-    tag.title = all ? '查看'+K.cn : '开合花朵';
+    tag.title = all ? 'View'+K.cn : 'Toggle bloom';
     tag.onclick = () => {
       if (all) $('#shelf').children[flowerKeys.indexOf(kk)].click();
       else toggleBloom();
@@ -332,15 +332,15 @@ import { shelf } from './shelf.js';
 const flowerKeys = ['all', ...Object.keys(KINDS)];
 for (const k of flowerKeys) {
   const b = document.createElement('button');
-  b.textContent = k === 'all' ? '全部' : KINDS[k].cn;
+  b.textContent = k === 'all' ? 'All' : KINDS[k].cn;
   b.dataset.k = k;
   b.onclick = () => { if (kind !== k) { q.delete('petal'); q.delete('t'); } show(k); };
   $('#shelf').append(b);
 }
 
 const showIndex = shelf({
-  pages:flowerKeys, title:'花卉种类',
-  labels:k=>[[k==='all'?'全部':KINDS[k].cn, k.replaceAll('-',' ')]],
+  pages:flowerKeys, title:'Flower types',
+  labels:k=>[[k==='all'?'All':KINDS[k].cn, k.replaceAll('-',' ')]],
   pick:i=>$('#shelf').children[i].click()
 });
 

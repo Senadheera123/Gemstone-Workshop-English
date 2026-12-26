@@ -1,11 +1,11 @@
 Design a gemstone for me in Gemstone Workshop. Choose a material, cut, size and color depth to suit my story. Explain your choices in English and give me a recipe, a stone link and a two-sided card link. Keep settings I did not ask to change.
 
-Use the English edition's web root as BASE. Ask for it if the site location is unknown. For local use BASE is http://localhost:8000/. A localhost link only works where that server is running.
+Use the English edition's web root as BASE. Ask for it if the site location is unknown. For local use BASE is http://127.0.0.1:8000/. A localhost link only works where that server is running.
 
 Example recipe
 Tanzanite, Periwinkle, 6.26 mm, depth 0.45
 
-Use a comma between fields. Try Ruby, Sapphire, Aquamarine, Amethyst, Emerald, Morganite or Purple Spinel. Cuts include Round, Oval, Cushion, Pear, Emerald cut and Periwinkle. Some gems require a cabochon. Depth ranges from 0 to 1. For stones with variations, keep any seed from a copied recipe. Original Chinese recipes also work.
+Use a comma between fields. Try Ruby, Sapphire, Aquamarine, Amethyst, Emerald, Morganite or Lavender Spinel. Cuts include Round, Oval, Cushion, Pear, Emerald cut and Periwinkle. Some gems require a cabochon. Depth ranges from 0 to 1. For stones with variations, keep any seed from a copied recipe. Original Chinese recipes also work.
 
 BASEstone.html?r=RECIPE&by=SIGNATURE&msg=MESSAGE
 BASEcard.html?r=RECIPE&by=SIGNATURE&msg=MESSAGE&design=F&tone=light

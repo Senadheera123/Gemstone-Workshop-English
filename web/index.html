@@ -247,7 +247,7 @@ html[lang=en] .nav-row,html[lang=en] #btns {flex-wrap:wrap}
   </header>
 
   <div class="stone-wrap">
-    <gem-stone recipe="坦桑石，长春花形，6.26 毫米，深浅0.45" tilt="-4.72,-5.17" fill="0.78"></gem-stone>
+    <gem-stone recipe="Tanzanite, Periwinkle, 6.26 mm, depth 0.45" tilt="-4.72,-5.17" fill="0.78"></gem-stone>
   </div>
 
   <section class="info">
@@ -330,8 +330,8 @@ if (!shot) fetch('llms.txt').then(r => r.ok ? r.text() : '').then(text => {
   ai.onclick = async () => {
     if (!await copyText(text)) return;
     clearTimeout(timer);
-    ai.textContent = '已复制';
-    timer = setTimeout(() => { ai.textContent = '复制玩法'; }, 1800);
+    ai.textContent = 'Copied';
+    timer = setTimeout(() => { ai.textContent = 'Copy guide'; }, 1800);
   };
 }).catch(() => { ai.hidden = true; });
 
@@ -355,8 +355,8 @@ cardLink();
 $('#go-card').onclick = cardLink;
 $('#copy').onclick = async () => {
   const copied = await copyText(stone.line);
-  $('#copy .g').textContent = copied ? '已复制' : '复制配方';
-  setTimeout(() => { $('#copy .g').textContent = '复制配方'; }, 1600);
+  $('#copy .g').textContent = copied ? 'Copied' : 'Copy recipe';
+  setTimeout(() => { $('#copy .g').textContent = 'Copy recipe'; }, 1600);
 };
 
 if (shot) document.title = '宝石花工坊 · ready';

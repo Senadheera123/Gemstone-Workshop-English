@@ -1,3 +1,4 @@
+import { petalLink } from '../flower-order.js';
 import { stoneCard, flowerCard, cardFields, parseDateISO, samplePalette } from '../card-data.js';
 import { collectLight } from '../caustics.js';
 import { stoneLink, setLight, setPose } from '../stone-link.js';
@@ -8,7 +9,7 @@ import { zip } from './pair.js';
 
 const $ = selector => document.querySelector(selector);
 const q = new URLSearchParams(location.search), start = performance.now();
-const DEFAULT_RECIPE = '坦桑石，长春花形，6.26 毫米，深浅0.45';
+const DEFAULT_RECIPE = 'Tanzanite, Periwinkle, 6.26 mm, depth 0.45';
 const stage = $('#stage'), by = $('#in-by'), msg = $('#in-msg'), date = $('#in-date'), zoom = $('#zoom');
 const flip = $('#flip'), panel = $('#controls'), progress = $('#progress');
 let id = Object.hasOwn(designs,q.get('design')) ? q.get('design') : 'A';
@@ -43,9 +44,9 @@ function buttons() {
   for (const b of flip.children) b.disabled = exporting || turning || adjusting;
   $('.fire').hidden = !optics || tone !== 'dark';
   $('#front').style.touchAction = fire.checked && optics && tone === 'dark' ? 'none' : 'pan-y';
-  $('#tip').textContent = side === 'back' ? '正反面共用同一种纸色' :
-    fire.checked && optics && tone === 'dark' ? '拖动空白处调整光线，拖动主体旋转' :
-    stone ? '拖动宝石调整角度，双击回正' : '左右拖动花朵调整角度';
+  $('#tip').textContent = side === 'back' ? 'Both sides use the same paper' :
+    fire.checked && optics && tone === 'dark' ? 'Drag the background to move the light, Drag to rotate' :
+    stone ? 'Drag to rotate, Double-click to reset' : 'Drag horizontally to rotate';
   $('#slot')?.toggleAttribute('inert', exporting || rendering || side === 'back');
   stage.setAttribute('aria-busy',String(rendering));
   progress.hidden = !rendering;
@@ -56,7 +57,7 @@ function failure(err) {
   progress.hidden = false;
   progress.textContent = '暂时无法预览，请确认 WebGL 2 已开启或重新加载。';
   const reload = document.createElement('button');
-  reload.textContent = '重试';
+  reload.textContent = 'Retry';
   reload.onclick = () => location.reload();
   progress.append(reload);
 }
@@ -77,7 +78,7 @@ function sync() {
     p.set('pose',stone.mesh.quaternion.toArray().join(','));
   } else {
     p.delete('r');
-    p.set('f',card.kind); p.set('petal',card.petal); p.set('t',card.t);
+    p.set('f',card.kind); p.set('petal',petalLink(card.petal)); p.set('t',card.t);
   }
   for (const [k,v] of Object.entries({ design:id, tone, side, zoom:zoom.value,
     d:parseDateISO(date.value).iso, msg:msg.value.trim(), by:by.value.trim() })) {
@@ -98,8 +99,8 @@ function scheduleSync() {
 function preview(thumbnails = true) {
   if (!photo) return;
   const data = contents();
-  $('#front').setAttribute('aria-label', [data.name,designs[id].name,designs[id][tone][0],'正面'].join('，'));
-  $('#back').setAttribute('aria-label', [data.name,'背面',...card.rows.flat(),data.by,data.msg,data.date].filter(Boolean).join('，'));
+  $('#front').setAttribute('aria-label', [data.name,designs[id].name,designs[id][tone][0],'Front'].join('，'));
+  $('#back').setAttribute('aria-label', [data.name,'Back',...card.rows.flat(),data.by,data.msg,data.date].filter(Boolean).join('，'));
   if (!rendering && plates) {
     draw($('#front'), { id,tone,data,plate:plates[0] });
     if (!turning) draw($('#back'), { id,tone,data,plate:plates[1],back:true });
@@ -128,7 +129,7 @@ async function select(next,stock) {
   const seq = ++paperSeq;
   id = next; tone = stock;
   rendering = true;
-  progress.textContent = '正在铺纸…';
+  progress.textContent = 'Loading paper…';
   buttons();
   const template = designs[id];
   $('#slot')?.style.setProperty('--center', template.center / 5 + '%');
@@ -163,7 +164,7 @@ async function select(next,stock) {
   } catch (err) {
     if (seq !== paperSeq) return;
     if (!photo) throw err;
-    progress.textContent = '这款纸张加载失败，请重选款式重试。';
+    progress.textContent = 'Paper failed to load, Select the design again. ';
     console.warn(err);
   }
 }
@@ -171,12 +172,12 @@ async function select(next,stock) {
 function navigation() {
   const back = $('#return');
   if (!stone) {
-    back.textContent = '回花册';
-    back.href = 'flowers.html?' + new URLSearchParams({k:card.kind,petal:card.petal,t:card.t});
+    back.textContent = 'Back to flowers';
+    back.href = 'flowers.html?' + new URLSearchParams({k:card.kind,petal:petalLink(card.petal),t:card.t});
     return;
   }
   if (q.get('from') === 'book') {
-    back.textContent = '回宝石册';
+    back.textContent = 'Back to gems';
     back.href = 'book.html';
     back.onclick = e => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -193,7 +194,7 @@ function navigation() {
     };
   } else if (q.get('from') === 'stone' || (q.has('r') && q.get('from') !== 'home')) {
     const update = () => { back.href = stoneLink('stone.html',card.line,+q.get('light'),q.get('uv'),stone); };
-    back.textContent = '回裸石页';
+    back.textContent = 'Back to stone';
     update();
     back.onclick = update;
   }
@@ -261,7 +262,7 @@ function rotation() {
       palette = samplePalette(photo);
       pendingPhoto = false;
       preview(); buttons(); scheduleSync();
-    } catch { report('高清拍摄失败，请再次转动宝石。'); }
+    } catch { report('Capture failed, Rotate the stone again. '); }
   }
   for (const ev of ['pointerup','pointercancel','lostpointercapture']) stone.pad.addEventListener(ev,finish);
 }
@@ -282,7 +283,7 @@ function output(back, target=document.createElement('canvas')) {
 async function save(mode) {
   if (!ready()) return;
   exporting = true;
-  buttons(); report('正在准备文件…');
+  buttons(); report('Preparing files…');
   try {
     const title = card.cnName + '-' + card.cutWord;
     if (mode === 'glb') {
@@ -296,15 +297,15 @@ async function save(mode) {
         output(face==='back',target);
         const blob = await new Promise(ok=>target.toBlob(ok,'image/png'));
         if (!blob) throw new Error('PNG');
-        files.push([base+'-'+face+'.png',blob]);
+        files.push([window.workshopEnglish(base+'-'+face+'.png'),blob]);
       }
       target.width = target.height = 1;
       if (mode === 'pair') await download(await zip(files),base+'.zip');
       else await download(files[0][1],files[0][0]);
     }
-    report('文件已生成');
+    report('Ready');
   } catch (err) {
-    console.warn(err); report('导出失败，请稍后重试或单独保存。');
+    console.warn(err); report('Export failed, Retry or save separately. ');
   } finally {
     exporting = false; buttons();
   }
@@ -316,20 +317,20 @@ async function init() {
   if (!webgl) throw new Error('需要 WebGL 2');
   webgl.getExtension('WEBGL_lose_context')?.loseContext();
   guard = setTimeout(() => {
-    if (!photo) progress.textContent = '正在拍摄，首次加载需要一点时间…';
+    if (!photo) progress.textContent = 'Rendering, The first preview may take a moment…';
   }, 7000);
   const flower = q.has('f') && await flowerCard(q.get('f'),q.get('petal'),q.get('t'));
   if (flower) {
     card = flower;
     lightPose.spin = angle('spin',0);
     $('#slot').remove(); $('#save-glb').remove();
-    $('#by-label').textContent = '作品署名';
+    $('#by-label').textContent = 'Signature';
   } else {
     stone = $('gem-stone');
     setLight(stone,q);
     stone.setAttribute('recipe',q.get('r') || DEFAULT_RECIPE);
     const first = new Promise((ok,fail) => {
-      const timeout = setTimeout(()=>fail(new Error('拍摄超时')),90000);
+      const timeout = setTimeout(()=>fail(new Error('Capture timed out')),90000);
       stone.addEventListener('load',()=>{ clearTimeout(timeout); ok(); },{once:true});
     });
     await import('../gem-stone.js');
@@ -369,7 +370,7 @@ async function init() {
   }
   $('#copy-link').onclick = async () => {
     const url = sync(); url.searchParams.delete('from');
-    if (await copyText(url.href)) report('已复制，链接包含署名和赠言。');
+    if (await copyText(url.href)) report('Copied, Link includes signature and message. ');
   };
   const dialog = $('#detail');
   $('#enlarge').onclick = () => { output(side==='back',$('#detail canvas')); dialog.showModal(); };

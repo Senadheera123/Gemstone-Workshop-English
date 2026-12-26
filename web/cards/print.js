@@ -7,11 +7,11 @@ import { treatise } from './treatise.js';
 // 纸张、固定徽章和装饰来自排版器定稿。所有可变内容均由同一个 400 × 500 画板绘制。
 // 堂内缩略图、翻面、放大、导出只改变分辨率，不从屏幕抓图。
 export const designs = {
-  A: { name: '双线烫金', dark: ['黑金','#101010'], light: ['白金','#f8f4ec'], center: 199.6, size: 182 },
-  B: { name: '复古博物', dark: ['墨绿','#15372e'], light: ['羊皮纸','#edd7b7'], center: 165, size: 220 },
-  C: { name: '现代画廊', dark: ['深蓝','#0b264c'], light: ['棉白','#f9f9f8'], center: 196, size: 200 },
-  E: { name: '法式缎带', dark: ['黑樱桃','#761d2f'], light: ['粉白','#f9d9df'], center: 177, size: 190 },
-  F: { name: '格纸手帐', dark: ['暮藤','#454270'], light: ['雾紫','#eae4f6'], center: 220, size: 218 },
+  A: { name: 'Gold border', dark: ['Black & gold','#101010'], light: ['White & gold','#f8f4ec'], center: 199.6, size: 182 },
+  B: { name: 'Museum', dark: ['Pine','#15372e'], light: ['Parchment','#edd7b7'], center: 165, size: 220 },
+  C: { name: 'Gallery', dark: ['Navy','#0b264c'], light: ['Cotton','#f9f9f8'], center: 196, size: 200 },
+  E: { name: 'Ribbon', dark: ['Cherry','#761d2f'], light: ['Blush','#f9d9df'], center: 177, size: 190 },
+  F: { name: 'Notebook', dark: ['Twilight','#454270'], light: ['Lilac','#eae4f6'], center: 220, size: 218 },
   // 往后的款式一款一个文件，墨色、彩光范围和排版都在自己那份里。摘掉一款就删这一行、那份文件和它的底纸，再重拼缩略图。
   // 只有 facets.js 是 H 和 J 合用的，ray.js 只归 J。
   G: parcel,
@@ -24,7 +24,7 @@ const serif = '"Atelier Roman", "Gem Serif", "Songti SC", serif';
 const script = '"Edwardian Script ITC", "Atelier Script", cursive';
 const sans = 'Arial, "Gem Serif", sans-serif';
 const mono = 'Consolas, monospace';
-const labels = ['品名', '切工', '尺寸', '重量', '折射率', '色散', '比重', '硬度', '处理', '切磨'];
+const labels = ['Gem','Cut','Size','Weight','RI','Dispersion','SG','Hardness','Treatment','Cut by'];
 const english = ['Mineral','Cut','Dimensions','Weight','Refractive index','Dispersion','Specific gravity','Mohs hardness','Treatment','Cutter'];
 
 export function loadPlate(src) {
@@ -131,7 +131,7 @@ export function draw(canvas, { id, tone, data, plate, back = false, thumb = fals
       text(value,end,start+gap*i,18,end-x-72,'right',ink,1);
     });
   }
-  const origin = data.origin && '产地  ' + data.origin;
+  const origin = data.origin && 'Origin  ' + data.origin;
   const subject = flower ? data.flowerRows[1][1] + '  ·  ' + data.flowerRows[2][1] : null;
   if (!back) {
     const {center, size} = designs[id];
@@ -175,7 +175,7 @@ export function draw(canvas, { id, tone, data, plate, back = false, thumb = fals
         text(color[1],357,row(4),14,236,'right',ink,.6);
         pair(8,43,row(5),186); pair(9,214,row(5),357);
         if (origin) {
-          text('产地',43,row(6),13,64,'left',sub,1.1);
+          text('Origin',43,row(6),13,64,'left',sub,1.1);
           text(data.origin,357,row(6),14,236,'right',ink,.6);
         }
       }
@@ -213,10 +213,10 @@ export function draw(canvas, { id, tone, data, plate, back = false, thumb = fals
       text(data.title,200,345,75.4,345,'center',ink,.5);
       text(name,203,397,22,329,'center',ink,6);
       text((data.family===data.title?'GEMSTONE':data.family).toUpperCase(),201,425,10,308,'center',sub,2.4,sans);
-      text(flower?'花瓣':ct.toUpperCase(),30,463,10,134,'left',ink,1.25,sans);
+      text(flower?'Petals':ct.toUpperCase(),30,463,10,134,'left',ink,1.25,sans);
       text(flower?data.flowerRows[1][1]:size.toUpperCase(),370,463,10,195,'right',ink,1.25,sans);
     } else {
-      text('宝石花工坊',65,39,15,160,'left',ink,2.45);
+      text('Gemstone Workshop',65,39,15,160,'left',ink,2.45);
       text(date,370,40,10,132,'right',ink,1.24,sans);
       text(name,30,105,28,248,'left',ink,2.2);
       text(data.latin,31,136,16.5,244,'left',ink,0,'italic');
@@ -225,7 +225,7 @@ export function draw(canvas, { id, tone, data, plate, back = false, thumb = fals
       else {
         [cut,size,ct,null,maker].forEach((s,i) => {
           const y = 176+27*i;
-          text(['切工','尺寸','重量',color[0],'处理 / 切磨'][i],31,y,14,103,'left',sub,2.8);
+          text(['Cut','Size','Weight',color[0],'处理 / 切磨'][i],31,y,14,103,'left',sub,2.8);
           text(s,370,y,i===4?14:17,i===4?225:248,'right',ink,.55);
         });
         palette(370,257,242,true);

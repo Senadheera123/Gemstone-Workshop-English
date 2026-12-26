@@ -4,10 +4,10 @@ import { halves, span, titleLines, wrap, write } from './title.js';
 const script = '"Atelier Script", cursive';
 
 export const parcel = {
-  name:'包石纸', dark:['墨纸','#2d343f'], light:['白纸','#ebe4d5'], center:225, size:232,
+  name:'Parcel', dark:['Ink','#2d343f'], light:['White','#ebe4d5'], center:225, size:232,
   inks:{ dark:['#e6e8ea','#a9b6c4','#d9a08e'], light:['#2b3850','#5f6d7e','#8f4436'] },
   shade:{ dark:[['#02060cb0',15,3,9],['#02060ccc',3.5,.8,2]], light:[['#1f3a5257',15,3,9],['#17304a80',3.5,.8,2]] },
-  glow:[30,342], glyphs:'切磨金件',
+  glow:[30,342], glyphs:'Cut by Metal',
   paint({ ctx, data, dark, back, ink, sub, accent, labels, text }) {
     const { flower, values:v } = data;
     if (!back) {
@@ -45,8 +45,8 @@ export const parcel = {
     const half = (...at) => at.map(i => [labels[i],v[i]]);
     const [title,petal,heart] = data.flowerRows;
     // 花卡的数目是瓣石的，紧跟在花瓣底下
-    const rows = flower ? [[title],[heart],[['金件',data.metal]],[petal],half(4,5),half(6,7),half(8)]
-      : [half(0),half(1),half(2,3),half(4,5),half(6,7),[...half(8),...(data.origin ? [['产地',data.origin]] : [])],[[data.color[0],null]]];
+    const rows = flower ? [[title],[heart],[['Metal',data.metal]],[petal],half(4,5),half(6,7),half(8)]
+      : [half(0),half(1),half(2,3),half(4,5),half(6,7),[...half(8),...(data.origin ? [['Origin',data.origin]] : [])],[[data.color[0],null]]];
     rows.forEach((row,i) => {
       const y = 178+i*27.5, end = i ? 364 : 292;
       if (row.length === 1) pair(row[0],36,end,y);
@@ -56,11 +56,11 @@ export const parcel = {
     // 两行放得下就用公共的两行分法，再长就按停顿分成三行
     const message = data.lines.every(line => [...line].length <= 17) && [...data.msg].length > 17 ? data.lines : wrap(data.msg,18,3), tall = message.length > 2;
     // 署名缩到比表头的字还小，就折成两行，赠言往上让一点
-    const signed = '切磨  '+data.by, folded = data.by && span(ctx,signed,'15.5px "Atelier Roman", "Gem Serif", "Songti SC", serif')*13.5/15.5 > 328;
+    const signed = 'Cut by  '+data.by, folded = data.by && span(ctx,signed,'15.5px "Atelier Roman", "Gem Serif", "Songti SC", serif')*13.5/15.5 > 328;
     message.forEach((line,i) => text(line,200,(folded ? 403 : 410)+(i-(message.length-1)/2)*(tall ? folded ? 22 : 23 : 27),tall ? 18 : 20,328,'center',ink,1));
     if (folded) {
       const [a,b] = halves(data.by);
-      text('切磨  '+a,364,452,14.5,328,'right',accent,.8); text(b,364,471,14.5,328,'right',accent,.8);
+      text('Cut by  '+a,364,452,14.5,328,'right',accent,.8); text(b,364,471,14.5,328,'right',accent,.8);
     } else if (data.by) text(signed,364,462,15.5,328,'right',accent,.8);
   },
 };

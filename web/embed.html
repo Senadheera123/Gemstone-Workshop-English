@@ -52,25 +52,25 @@ html[lang=en] .nav-row,html[lang=en] #btns {flex-wrap:wrap}
     <div>
       <p>Choose a material, color, cut, size and treatment in Gems. Pass the resulting recipe to &lt;gem-stone&gt; to reproduce the same view. Drag to rotate and double-click to reset.</p>
       <p>The large stone is a periwinkle-cut tanzanite. The smaller examples show the default white diamond and imperial green jade.</p>
-      <div class="pair"><gem-stone></gem-stone><gem-stone recipe="帝王绿"></gem-stone></div>
+      <div class="pair"><gem-stone></gem-stone><gem-stone recipe="Imperial Jade"></gem-stone></div>
       <p>All stones share one WebGL context. Offscreen stones pause. Add spin for automatic rotation, subject to reduced motion preferences.</p>
     </div>
-    <gem-stone class="big" recipe="坦桑石，长春花形"></gem-stone>
+    <gem-stone class="big" recipe="Tanzanite, Periwinkle"></gem-stone>
   </section>
   <p>Use still for static thumbnails. Each renders once and ignores drag gestures.</p>
   <div class="row">
-    <figure><gem-stone still recipe="红宝石，椭圆"></gem-stone><figcaption>Ruby · Oval</figcaption></figure>
-    <figure><gem-stone still recipe="祖母绿，祖母绿切"></gem-stone><figcaption>Emerald · Emerald cut</figcaption></figure>
-    <figure><gem-stone still recipe="紫水晶，圆形"></gem-stone><figcaption>Amethyst · Round</figcaption></figure>
-    <figure><gem-stone still recipe="黄水晶，垫形"></gem-stone><figcaption>Citrine · Cushion</figcaption></figure>
-    <figure><gem-stone still recipe="海蓝宝，椭圆"></gem-stone><figcaption>Aquamarine · Oval</figcaption></figure>
-    <figure><gem-stone still recipe="粉尖晶，圆形"></gem-stone><figcaption>Pink Spinel · Round</figcaption></figure>
+    <figure><gem-stone still recipe="Ruby, Oval"></gem-stone><figcaption>Ruby · Oval</figcaption></figure>
+    <figure><gem-stone still recipe="Emerald, Emerald cut"></gem-stone><figcaption>Emerald · Emerald cut</figcaption></figure>
+    <figure><gem-stone still recipe="Amethyst, Round"></gem-stone><figcaption>Amethyst · Round</figcaption></figure>
+    <figure><gem-stone still recipe="Citrine, Cushion"></gem-stone><figcaption>Citrine · Cushion</figcaption></figure>
+    <figure><gem-stone still recipe="Aquamarine, Oval"></gem-stone><figcaption>Aquamarine · Oval</figcaption></figure>
+    <figure><gem-stone still recipe="Pink Spinel, Round"></gem-stone><figcaption>Pink Spinel · Round</figcaption></figure>
   </div>
   <p class="dim">Usage　<button id="copy-code">Copy code</button></p>
   <pre>&lt;script type="importmap"&gt;{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }&lt;/script&gt;
 &lt;script type="module" src="./gem-stone.js"&gt;&lt;/script&gt;
-&lt;gem-stone recipe="坦桑石，长春花形" style="width: 320px; height: 320px"&gt;&lt;/gem-stone&gt;
-&lt;gem-stone recipe="红宝石，椭圆" still tilt="0,0" turn="30" background="#000"&gt;&lt;/gem-stone&gt;   &lt;!-- Omit background for transparency --&gt;
+&lt;gem-stone recipe="Tanzanite, Periwinkle" style="width: 320px; height: 320px"&gt;&lt;/gem-stone&gt;
+&lt;gem-stone recipe="Ruby, Oval" still tilt="0,0" turn="30" background="#000"&gt;&lt;/gem-stone&gt;   &lt;!-- Omit background for transparency --&gt;
 const stone = document.querySelector('gem-stone');
 stone.addEventListener('load', async () =&gt; {   // First frame ready
   const png = await stone.toBlob(1024);         // Transparent PNG at the current angle
@@ -86,8 +86,8 @@ import { copyText } from './actions.js';
 const copy = document.getElementById('copy-code');
 copy.onclick = async () => {
   if (await copyText(document.querySelector('pre').textContent)) {
-    copy.textContent = '已复制';
-    setTimeout(()=>copy.textContent = '复制代码',1600);
+    copy.textContent = 'Copied';
+    setTimeout(()=>copy.textContent = 'Copy code',1600);
   }
 };
 const all = [...document.querySelectorAll('gem-stone')];

@@ -44,10 +44,9 @@ export const textSeed = (...text) => { let h = 0x811c9dc5; for (const c of text.
 // 链接里的配方没写号的，照配方、署名、赠言这三段字添一个：谁打开、打开几次都是同一颗。写了号的、不认号的原样还回去。
 // 配方先理成工坊写回的样子再算（空格、逗号怎么打都是同一颗）；裸石页和纪念卡传一样的三段字，两条链接就是同一颗
 export function withSeed(line, by, msg) {
-  line = normalizeRecipe(line);
-  if (/种子\s*\d/.test(line)) return line;
+  if (/种子\s*\d|\bseed\s*=?\s*\d/i.test(line)) return line;
   const s = parse(line);
-  return numbered(GEMS[s.key]) ? `${line}${line.trim() ? '，' : ''}种子${textSeed(format({ ...s, seed: null }), String(by ?? '').trim(), String(msg ?? '').trim())}` : line;
+  return numbered(GEMS[s.key]) ? `${line}${line.trim() ? ', ' : ''}seed ${textSeed(legacyFormat({ ...s, seed: null }), String(by ?? '').trim(), String(msg ?? '').trim())}` : line;
 }
 export const fissOK = (g, cut) => !g.synth && !g.opaque && !g.body && !g.phen && !(cab(cut) && g.silk?.fill > 0 && !g.silk.fluid && !g.silk.tube) && cut !== 'pearl' && cut !== 'botryoidal-cabochon';   // 裂隙在透明的石头里：刻面、蛋面、糖塔（葡萄状是一粒粒的集合体，不画）。蛋面上带丝的是星光、猫眼（不写 phen，靠丝认；雨、管不算），跟蛋面着色器同一条，不画；刻面的丝只是丝，照裂
 const withTreat = (g, t) => ({ ...g, ...g.treats?.[t] });
@@ -61,7 +60,7 @@ export const opalControls = [
 ];
 export const GLOW = 3, sheenOK = g => !!g.phen && !g.opalBlack, sheenWord = g => g.species === 'labradorite' ? '晕彩' : '游彩';
 
-export function format(s) {
+export function legacyFormat(s) {
   const g = GEMS[s.key], t = n3(s.t ?? 0.5), k = depthAt(g, t), cut = s.cut ?? g.cut, name = gradeAt(g, k).replace(/\s/g, '') + nameAt(g, k);
   const out = [g.from && findStone(name)?.key !== s.key ? g.from + name : name];
   if (CUTN[cut]) out.push(cutWord(cut));
@@ -81,26 +80,50 @@ export function format(s) {
 }
 
 // 读一行：先认出各个词，石头认出来以后再看切工、亭部、处理、体、丝这颗有没有；没写石头的取宝石册第一颗
-// English comma-separated input is converted at the parser boundary.
-// The canonical format remains readable by the upstream workshop.
+// English recipes use stable catalogue keys. Keep the original parser for old links.
+const treatments = {
+  有烧:'heated', 无烧:'unheated', 注油:'oiled', 无油:'no oil', 未处理:'untreated',
+  焰熔法合成:'flame fusion', 铅玻璃充填:'lead glass filled', 裂隙充填:'fracture filled'
+};
+const cutNames = {brilliant:'round',emerald:'emerald cut',vinca:'periwinkle',plum:'plum blossom',oldmine:'old mine'};
+const words = key => key.replace(/[-_]/g,' ');
 const englishTokens = new Map([
-  ...Object.entries(GEMS).map(([key,g])=>[key.replaceAll('-', ' '),g.cn]),
-  ...Object.keys(CUTN).filter(k=>k!=='emerald').map(k=>[k.replace(/[-_]/g,' '),cutWord(k)]),
-  ['emerald cut','祖母绿切'], ['round','圆形'], ['periwinkle','长春花形'],
-  ['plum blossom','梅花形'], ['white diamond','白钻'], ['heated','有烧'],
-  ['unheated','无烧'], ['no oil','无油'], ['untreated','未处理']
+  ...Object.keys(CUTN).flatMap(k=>[words(k),cutNames[k]].filter(Boolean).map(name=>[name,cutWord(k)])),
+  ...Object.entries(treatments).map(([cn,name])=>[name,cn]),
+  ...Object.entries(SHAPEN).map(([key,name])=>['shape '+words(key),name]),
+  ...Object.entries(TPLN).map(([key,name])=>['style '+words(key),name]),
+  ['pavilion star','亭部星'], ['pink sapphire','粉色蓝宝石'], ['white diamond','白钻']
 ]);
-const parameters = {depth:'深浅',body:'体',silk:'丝',fissures:'裂隙',seed:'种子'};
+const gemNames = new Map(Object.keys(GEMS).map(key=>[words(key).toLowerCase(),key]));
+const parameters = {depth:'深浅',body:'体',silk:'丝',fissures:'裂隙',seed:'种子',sheen:'游彩',tone:'体色N',brightness:'亮度B',spectrum:'颜色范围',patch:'块大小'};
 export function normalizeRecipe(line) {
   if(typeof line!=='string' || !/[a-z]/i.test(line)) return line;
   return line.split(/[,，;；]/).map(part=>{
-    const token=part.trim().toLowerCase().replace(/[-_]/g,' ').replace(/\s+/g,' ');
+    const token=words(part.trim().toLowerCase()).replace(/\s+/g,' ');
+    if(gemNames.has(token)) return '@'+gemNames.get(token);
     if(englishTokens.has(token)) return englishTokens.get(token);
     const size=token.match(/^(\d+(?:\.\d+)?)\s*mm$/);
     if(size) return size[1]+'毫米';
-    const param=token.match(/^(depth|body|silk|fissures|seed)\s*=?\s*(\d+(?:\.\d+)?)$/);
-    return param ? parameters[param[1]]+param[2] : part;
+    const param=token.match(/^([a-z]+)\s*=?\s*(\d+(?:\.\d+)?)$/);
+    return param && Object.hasOwn(parameters,param[1]) ? parameters[param[1]]+param[2] : part;
   }).join('，');
+}
+
+export function format(s) {
+  const g=GEMS[s.key], cut=s.cut ?? g.cut;
+  const out=[words(s.key).replace(/\b[a-z]/g,c=>c.toUpperCase())];
+  if(CUTN[cut]) out.push(cutNames[cut] ?? words(cut));
+  if(s.pattern==='star') out.push('pavilion star');
+  if(s.shape) out.push('shape '+words(s.shape));
+  if(s.tpl) out.push('style '+words(s.tpl));
+  if(s.seed!=null) out.push('seed '+s.seed);
+  if(s.mm!=null) out.push(+s.mm.toFixed(2)+' mm');
+  if(s.t!=null && s.t!==0.5) out.push('depth '+n3(s.t));
+  if(s.treatment && s.treatment!==plain(g)) out.push(treatments[s.treatment]);
+  for(const [key,label] of Object.entries({body:'body',silk:'silk',fiss:'fissures',sheen:'sheen'}))
+    if(s[key]!=null) out.push(label+' '+n3(s[key]));
+  if(g.opalBlack) for(const [key] of opalControls) out.push(key+' '+(s[key]??g[key]));
+  return out.join(', ');
 }
 
 export function parse(line) {
@@ -118,6 +141,7 @@ export function parse(line) {
       else said.tpl = [m[1], TPL_OF[m[1]]];
       continue;
     }
+    if (!s.key && w.startsWith('@') && Object.hasOwn(GEMS,w.slice(1))) { s.key=w.slice(1); continue; }
     const hit = findStone(w);
     if (!hit && isTodo(w)) { rest.push(w); continue; }   // 没做的石头名字直接记认不出，不跟后面的词连起来兜底到种名
     // 「巴西」单写可补成巴西石。跟在册内产地后面的石头名优先，即使拼起来仍是同一种颜色（巴西 黑玛瑙）。
@@ -198,7 +222,7 @@ export function take(key, e = {}, t = 0.5, mm = null) {
     body: e.haze != null && !(e.autoHaze && cut !== g.cut) ? n3((e.haze / hmax(g)) ** 0.4) : null, silk: f && e[f[0]] && !e[f[0]].auto ? n3(e[f[0]][f[1]] / g[f[0]].max) : null,
     fiss: e.fiss != null && fissOK(gt, cut) ? n3(e.fiss) : null, sheen: e.sheen != null && sheenOK(gt) ? n3(e.sheen / g.sheen) : null,
     shape: e.shape && e.shape !== 'round' ? e.shape : null, tpl: e.shape === 'baroque' ? e.tpl ?? tplsFor(key)[0] : null, seed: seedOK(g, e.shape) && e.seed != null ? +e.seed : null };
-  if (g.opalBlack) s.seed ??= textSeed(format(s));   // 跟读那行没写号的配方得的号一样
+  if (g.opalBlack) s.seed ??= textSeed(legacyFormat(s));   // 跟读那行没写号的配方得的号一样
   return s;
 }
 // 一颗裸石 → 宝石册 edits 那一格（gemMesh 的 over、tint 前合进数据的那几样）
@@ -220,13 +244,13 @@ export function toEdits(s) {
 // 配方往返自检（stone.html?rt）：几颗写出来再读回去，读到的跟原来一样、再写一遍是同一行、没有认不出的词；再读一行带乱词的，乱词一个不落列出来
 export function looseCheck() {
   const rows = [], KEYS = ['key', 'cut', 'pattern', 'mm', 't', 'treatment', 'body', 'silk', 'fiss', 'sheen', 'shape', 'tpl', 'seed', ...opalControls.map(([k]) => k)], flat = o => JSON.stringify(KEYS.map(x => o[x]));
-  const one = (why, o) => { const s = { pattern: '', mm: null, t: 0.5, treatment: null, body: null, silk: null, fiss: null, sheen: null, shape: null, tpl: null, seed: null, ...o }, line = format(s), p = parse(line);
-    rows.push({ line: why, note: line, bad: flat(p) !== flat(s) ? `读回来不一样：${flat(p)}` : format(p) !== line ? `再写变了：${format(p)}` : p.skipped.length ? `有认不出的：${p.skipped.join('、')}` : '' }); };
+  const one = (why, o) => { const s = { pattern: '', mm: null, t: 0.5, treatment: null, body: null, silk: null, fiss: null, sheen: null, shape: null, tpl: null, seed: null, ...o }, line = legacyFormat(s), p = parse(line);
+    rows.push({ line: why, note: line, bad: flat(p) !== flat(s) ? `读回来不一样：${flat(p)}` : legacyFormat(p) !== line ? `再写变了：${legacyFormat(p)}` : p.skipped.length ? `有认不出的：${p.skipped.join('、')}` : '' }); };
   one('黑欧泊四根拉杆、种子和尺寸', { key: 'black-opal', cut: 'cabochon', mm: 8, seed: 1219, tone: 3, brightness: 5, spectrum: 0.81, patch: 0.45 });
   const cool = parse('黑欧泊，颜色范围0'), op = parse('黑欧泊'), invalid = parse('黑欧泊，N5，B0，种子10000，块大小2，颜色范围1.1');
-  rows.push({ line: '冷色也抽种子，拿出来再读保留种子和四根拉杆', note: format(op),
+  rows.push({ line: '冷色也抽种子，拿出来再读保留种子和四根拉杆', note: legacyFormat(op),
     bad: cool.seed >= 1 && cool.seed <= 9999 && cool.spectrum === 0 && cool.mm === 8 && op.seed >= 1 && op.seed <= 9999 && op.spectrum === GEMS[op.key].spectrum &&
-      flat(op) === flat(parse(format(take(op.key, toEdits(op))))) && invalid.skipped.length === 5 ? '' : '黑欧泊配方不一致' });
+      flat(op) === flat(parse(legacyFormat(take(op.key, toEdits(op))))) && invalid.skipped.length === 5 ? '' : '黑欧泊配方不一致' });
   for (const key of ['black-star-sapphire', 'star-spinel', 'star-garnet', 'star-moonstone', 'star-rose-quartz']) one(GEMS[key].cn, { key, cut: 'cabochon' });
   one('默认坦桑石', { key: 'tanzanite', cut: GEMS.tanzanite.cut });
   one('坦桑石 长春花形 无烧 6.26 毫米 最深', { key: 'tanzanite', cut: 'vinca', treatment: '无烧', mm: 6.26, t: 1 });
@@ -243,7 +267,7 @@ export function looseCheck() {
   one('神秘托帕石', { key: 'mystic-topaz', cut: GEMS['mystic-topaz'].cut });
   one('神秘托帕石 长春花形 8 毫米', { key: 'mystic-topaz', cut: 'vinca', mm: 8 });
   const ms = ['托帕石，镀膜', '无色托帕，镀膜', '神秘托帕石，镀膜'].map(parse), im = parse('帝王托帕，镀膜'), mc = parse('神秘托帕石，蛋面');
-  rows.push({ line: '托帕石，镀膜／无色托帕，镀膜／神秘托帕石，镀膜都读成神秘托帕石；帝王托帕，镀膜报认不出；镀膜的不切蛋面', note: `${format(ms[0])}；${format(im)} 认不出：${im.skipped.join('、')}；未用切工：${mc.unusedCuts.join('、')}`,
+  rows.push({ line: '托帕石，镀膜／无色托帕，镀膜／神秘托帕石，镀膜都读成神秘托帕石；帝王托帕，镀膜报认不出；镀膜的不切蛋面', note: `${legacyFormat(ms[0])}；${legacyFormat(im)} 认不出：${im.skipped.join('、')}；未用切工：${mc.unusedCuts.join('、')}`,
     bad: ms.every(p => p.key === 'mystic-topaz' && p.t === 0.5 && !p.skipped.length) && im.key === 'imperial-topaz' && im.skipped.join() === '镀膜' && !mc.skipped.length && mc.unusedCuts.join() === '蛋面' ? '' : '不对' });
   for (const [line, cut, unused, unknown = ''] of [
     ['坦桑石，椭圆，蛋面', 'cabochon', ''], ['蛋面，椭圆，坦桑石', 'cabochon', ''], ['坦桑石，椭圆蛋面', 'cabochon', ''],
@@ -251,7 +275,7 @@ export function looseCheck() {
     ['未知石头，蛋面', null, null, '未知石头'],
   ]) {
     const p = parse(line);
-    rows.push({ line, note: format(p), bad: p.skipped.join() === unknown && (cut ? p.cut === cut && p.unusedCuts.join() === unused : p.cut === 'cabochon' || p.unusedCuts.join() === '蛋面') ? '' : '切工归类不对' });
+    rows.push({ line, note: legacyFormat(p), bad: p.skipped.join() === unknown && (cut ? p.cut === cut && p.unusedCuts.join() === unused : p.cut === 'cabochon' || p.unusedCuts.join() === '蛋面') ? '' : '切工归类不对' });
   }
   const cards = [GEMS['mystic-topaz'], { ...GEMS.ruby, ...GEMS.ruby.treats['铅玻璃充填'] }, { ...GEMS.tanzanite, ...GEMS.tanzanite.treats['无烧'] }].map(x => treatCard(x).join(' '));
   rows.push({ line: '小卡处理那行：神秘托帕石、铅玻璃充填的红宝石、无烧坦桑石', note: cards.join('；'), bad: cards.join() === '镀膜 C,充填 F,未处理 N' ? '' : '不对' });
@@ -259,19 +283,19 @@ export function looseCheck() {
   rows.push({ line: '注油的程度跟着量走，蛋面也一样；星光的（片、丝那套）报裂隙认不出', note: `${oil.treat}；蛋面 ${toEdits(cabF).treat}、认不出：${cabF.skipped.join('、') || '无'}；星光认不出：${starF.skipped.join('、')}`,
     bad: oil.treat === '注油 重' && cabF.fiss === 0.5 && !cabF.skipped.length && toEdits(cabF).treat === '注油 中' && starF.key === 'star-sapphire' && starF.skipped.join() === '裂隙0.5' ? '' : '不对' });
   const auto = toEdits(parse('蓝宝石，圆蛋面')), back = take('sapphire', auto, 0.5, null);
-  rows.push({ line: '册子换蛋面自己落的冰体：读回来照样落，再取出来不写体', note: `haze ${auto.haze}、${format(back)}`, bad: auto.autoHaze && back.body == null ? '' : '不对' });
+  rows.push({ line: '册子换蛋面自己落的冰体：读回来照样落，再取出来不写体', note: `haze ${auto.haze}、${legacyFormat(back)}`, bad: auto.autoHaze && back.body == null ? '' : '不对' });
   const her = parse('坦桑石，长春花形，亭部星，6.26 毫米，最深');   // 旧写法：长春花形没有亭部星了，照读，亭部星丢掉、报出来
-  rows.push({ line: '派工单那行：坦桑石，长春花形，6.26 毫米，最深（旧写法带亭部星照读，亭部星丢掉报出来）', note: `${format(her)}；认不出：${her.skipped.join('、')}`, bad: format(her) === '坦桑石，长春花形，6.26 毫米，最深' && her.skipped.join() === '亭部星' ? '' : '没读对' });
+  rows.push({ line: '派工单那行：坦桑石，长春花形，6.26 毫米，最深（旧写法带亭部星照读，亭部星丢掉报出来）', note: `${legacyFormat(her)}；认不出：${her.skipped.join('、')}`, bad: legacyFormat(her) === '坦桑石，长春花形，6.26 毫米，最深' && her.skipped.join() === '亭部星' ? '' : '没读对' });
   const junk = parse('坦桑石，长春花形，亮晶晶，亭部月亮，无烧，烤过，丝0.5，9 毫米');
-  rows.push({ line: '读不懂的词报出来：坦桑石，长春花形，亮晶晶，亭部月亮，无烧，烤过，丝0.5，9 毫米', note: `认不出：${junk.skipped.join('、')}；读成 ${format(junk)}`,
+  rows.push({ line: '读不懂的词报出来：坦桑石，长春花形，亮晶晶，亭部月亮，无烧，烤过，丝0.5，9 毫米', note: `认不出：${junk.skipped.join('、')}；读成 ${legacyFormat(junk)}`,
     bad: junk.skipped.join() === '亭部月亮,亮晶晶,烤过,丝0.5' && junk.treatment === '无烧' && junk.mm === 9 ? '' : '报得不对' });
   for (const [sp, cm] of [['坦桑石 长春花形 无烧 6.26 毫米 最深', '坦桑石，长春花形，无烧，6.26 毫米，最深'], ['皇家蓝蓝宝石 亭部雪花', '皇家蓝蓝宝石，亭部雪花'], ['矢车菊蓝 蓝宝石 梅花形 亭部 星 体 0.4', '矢车菊蓝蓝宝石，梅花形，亭部星，体0.4'],
       ['巴西 亚历山大变石 祖母绿切 深浅 0.3', '巴西亚历山大变石，祖母绿切，深浅0.3']]) {
-    const p = parse(sp), want = format(parse(cm));
-    rows.push({ line: `空格隔开：${sp}`, note: format(p), bad: format(p) !== want ? `跟逗号的不一样：${want}` : p.skipped.length ? `有认不出的：${p.skipped.join('、')}` : '' });
+    const p = parse(sp), want = legacyFormat(parse(cm));
+    rows.push({ line: `空格隔开：${sp}`, note: legacyFormat(p), bad: legacyFormat(p) !== want ? `跟逗号的不一样：${want}` : p.skipped.length ? `有认不出的：${p.skipped.join('、')}` : '' });
   }
   const dia = Object.keys(GEMS).find(k => GEMS[k].species === 'diamond' && !GEMS[k].todo), news = Object.keys(MODELED).filter(c => c !== 'portuguese');
-  const lost = news.filter(c => { const key = cutsFor(GEMS.sapphire).includes(c) ? 'sapphire' : dia, l = format({ key, cut: c, t: 1 }), p = parse(l); return p.cut !== c || p.skipped.length || format(p) !== l; });
+  const lost = news.filter(c => { const key = cutsFor(GEMS.sapphire).includes(c) ? 'sapphire' : dia, l = legacyFormat({ key, cut: c, t: 1 }), p = parse(l); return p.cut !== c || p.skipped.length || legacyFormat(p) !== l; });
   rows.push({ line: `照模型建的 ${news.length} 颗写出来再读回去（钻石的四颗配钻石，别的配蓝宝石）`, note: news.map(c => CUTN[c]).join('、'), bad: lost.length ? `没读对：${lost.map(c => CUTN[c]).join('、')}` : '' });
   const no = ['老欧式', '马萨林', '佩鲁齐', '尖顶无台面', '葡萄牙切'].filter(w => { const p = parse(`皇家蓝蓝宝石 ${w}`); return p.cut !== GEMS.sapphire.cut || p.skipped.length || p.unusedCuts.join() !== w; });
   rows.push({ line: '钻石的四颗、葡萄牙切写在蓝宝石上：报未用切工，落回它本来的切工', note: `蓝宝石本来切${CUTN[GEMS.sapphire.cut]}`, bad: no.length ? `没拦住：${no.join('、')}` : '' });
@@ -282,7 +306,7 @@ export function looseCheck() {
   one('蓝宝石，焰熔法合成，8 毫米，最深', { key: 'sapphire', cut: 'oval', treatment: '焰熔法合成', mm: 8, t: 1 });
   const al = ['皇家蓝蓝宝石，加热', '红宝石，合成', '合成红宝石，椭圆', '蓝宝石，合成，丝0.6，裂隙0.3', '星光蓝宝石，无烧'].map(parse);
   rows.push({ line: '加热不写也一样；合成＝焰熔法合成（合成红宝石也认）；合成的丝、裂隙报出来；星光的不能挑无烧',
-    note: al.map(p => `${format(p)}${p.skipped.length ? `（认不出：${p.skipped.join('、')}）` : ''}`).join('；'),
+    note: al.map(p => `${legacyFormat(p)}${p.skipped.length ? `（认不出：${p.skipped.join('、')}）` : ''}`).join('；'),
     bad: !al[0].treatment && !al[0].skipped.length && al.slice(1, 3).every(p => p.key === 'ruby' && p.treatment === '焰熔法合成' && !p.skipped.length) && al[3].skipped.join() === '丝0.6,裂隙0.3' && al[4].skipped.join() === '无烧' ? '' : '不对' });
   const cc = [GEMS.sapphire, withTreat(GEMS.sapphire, '无烧'), withTreat(GEMS.ruby, '无烧'), withTreat(GEMS.ruby, '焰熔法合成'), GEMS['star-sapphire'], GEMS['parti-sapphire']].map(x => treatCard(x).filter(Boolean).join(' '));
   rows.push({ line: '小卡处理那行：蓝宝石（默认）、无烧蓝宝石、无烧红宝石、合成红宝石、星光蓝宝石、双色蓝宝石', note: cc.join('；'), bad: cc.join() === '加热 H,未处理 N,未处理 N,焰熔法,未处理 N,加热 H' ? '' : '不对' });
@@ -299,9 +323,9 @@ export function looseCheck() {
   one('白欧泊，种子9999', { key: 'white-opal', cut: 'cabochon', seed: 9999 });
   one('缠丝玛瑙一类带纹的，种子1', { key: 'banded-agate', cut: GEMS['banded-agate'].cut, seed: 1 });
   const mine = take('labradorite', toEdits(parse('拉长石，种子64')), 0.5, null), pure = ['钻石，种子7', '坦桑石，种子7', '月光石，种子10000', '月光石'].map(parse), w1 = withSeed('月光石，8毫米', '甲', '你好'), lines = [w1, withSeed('月光石，8毫米', ' 甲', '你好 '), withSeed('月光石，8毫米', '乙', '你好'), withSeed('月光石，种子5', '乙'), withSeed('坦桑石', '甲'), withSeed('蓝光月光石, 蛋面  8 毫米', '甲', '你好'), withSeed('月光石，8毫米', '甲', '再见'), withSeed('月光石，8毫米')];
-  rows.push({ line: '号：册子取出来还在；纯净刻面石写了种子、号超出 9999 都报认不出；不写就没有号；没写号的链接照配方、署名、赠言算，换一样就换，配方的空格逗号怎么打都一样', note: `${format(mine)}；认不出：${pure.map(p => p.skipped.join('、') || '无').join('／')}；${lines.join('｜')}`,
+  rows.push({ line: '号：册子取出来还在；纯净刻面石写了种子、号超出 9999 都报认不出；不写就没有号；没写号的链接照配方、署名、赠言算，换一样就换，配方的空格逗号怎么打都一样', note: `${legacyFormat(mine)}；认不出：${pure.map(p => p.skipped.join('、') || '无').join('／')}；${lines.join('｜')}`,
     bad: mine.seed === 64 && pure.map(p => p.skipped.join()).join('|') === '种子7|种子7|种子10000|' && pure.every(p => p.seed == null) && lines[0] === lines[1] && new Set([0, 2, 6, 7].map(i => parse(lines[i]).seed)).size === 4 && parse(lines[5]).seed === parse(w1).seed && parse(w1).seed >= 1 && parse(w1).seed <= 9999 && !parse(w1).skipped.length && lines[3] === '月光石，种子5' && lines[4] === '坦桑石' ? '' : '不对' });
-  const loop = ['蓝光月光石，种子2718，8 毫米', '白欧泊，种子9999', '黑欧泊，种子1219', '黑欧泊', '海蓝宝，蛋面，种子23', '大溪地黑珍珠，巴洛克，带圈，种子12', '大溪地黑珍珠，巴洛克，带圈', '孔雀石，种子 404', '月光石'].map(l => { const a = parse(l), f = format(take(a.key, toEdits(a), a.t, a.mm)); return [f, format(a), parse(f).seed === a.seed]; });
+  const loop = ['蓝光月光石，种子2718，8 毫米', '白欧泊，种子9999', '黑欧泊，种子1219', '黑欧泊', '海蓝宝，蛋面，种子23', '大溪地黑珍珠，巴洛克，带圈，种子12', '大溪地黑珍珠，巴洛克，带圈', '孔雀石，种子 404', '月光石'].map(l => { const a = parse(l), f = legacyFormat(take(a.key, toEdits(a), a.t, a.mm)); return [f, legacyFormat(a), parse(f).seed === a.seed]; });
   rows.push({ line: '号走一整圈：读、换成册子那格、取出来、写、再读，号不变；没写号的不多出号来（黑欧泊除外）', note: loop.map(x => x[0]).join('｜'), bad: loop.every(([a, b, c]) => c && a.match(/种子\d+/)?.[0] === b.match(/种子\d+/)?.[0]) && !/种子/.test(loop[6][0] + loop[8][0]) && /种子404/.test(loop[7][0]) ? '' : '号丢了或多了' });
   for (const g of Object.values(GEMS).filter(g => g.picks?.length > 1)) {
     const ns = [7];
@@ -311,31 +335,31 @@ export function looseCheck() {
   }
   one('海蓝宝，蛋面，种子23', { key: 'aquamarine', cut: 'cabochon', seed: 23 });   // 带管的石头也认种子（柔光、腔、纱各多少按它配）
   const pp = ['Akoya，带圈', '蓝宝石，椭圆', '蓝宝石，巴洛克，种子3', '淡水紫珠，火球', 'Akoya，扁圆，种子5', 'Akoya，正圆'].map(parse);
-  rows.push({ line: '珍珠的形状：Akoya 没有带圈；蓝宝石的椭圆是切工；蓝宝石写巴洛克、种子报认不出；只写火球是巴洛克；扁圆不带种子；正圆不写', note: pp.map(p => `${format(p)}${p.skipped.length ? `（认不出：${p.skipped.join('、')}）` : ''}`).join('；'),
+  rows.push({ line: '珍珠的形状：Akoya 没有带圈；蓝宝石的椭圆是切工；蓝宝石写巴洛克、种子报认不出；只写火球是巴洛克；扁圆不带种子；正圆不写', note: pp.map(p => `${legacyFormat(p)}${p.skipped.length ? `（认不出：${p.skipped.join('、')}）` : ''}`).join('；'),
     bad: pp[0].skipped.join() === '带圈' && !pp[0].shape && pp[1].cut === 'oval' && !pp[1].skipped.length && pp[2].skipped.join() === '巴洛克,种子3' && pp[3].shape === 'baroque' && pp[3].tpl === 'fireball' && !pp[3].skipped.length
-      && pp[4].shape === 'button' && pp[4].skipped.join() === '种子5' && !pp[5].shape && !pp[5].skipped.length && format(pp[5]) === 'Akoya' ? '' : '不对' });
+      && pp[4].shape === 'button' && pp[4].skipped.join() === '种子5' && !pp[5].shape && !pp[5].skipped.length && legacyFormat(pp[5]) === 'Akoya' ? '' : '不对' });
   // 游彩：月光石带游彩、晕彩的往返；宝石册拉过的取出来照样写；没有游彩的（坦桑石、黄色正长石）报认不出；写过头收到 GLOW
   one('斯里兰卡蓝光月光石，游彩1.5', { key: 'moonstone', cut: GEMS.moonstone.cut, sheen: 1.5 });
   one('黑月光，圆蛋面，游彩0.4', { key: 'black-moonstone', cut: 'round-cabochon', sheen: 0.4 });
   one('马达加斯加彩光月光石，游彩2.2', { key: 'rainbow-moonstone-madagascar', cut: GEMS['rainbow-moonstone-madagascar'].cut, sheen: 2.2 });
   const sb = take('moonstone', toEdits(parse('斯里兰卡蓝光月光石，游彩2')), 0.5, null), sn = ['坦桑石，游彩1.5', '黄色正长石，游彩1.5', '紫光月光石，游彩9'].map(parse);
-  rows.push({ line: '游彩：宝石册拉过的取出来照写；坦桑石、黄色正长石写游彩报认不出；游彩9 收到上限', note: `${format(sb)}；认不出：${sn.slice(0, 2).map(p => p.skipped.join('、')).join('／')}；${format(sn[2])}`,
+  rows.push({ line: '游彩：宝石册拉过的取出来照写；坦桑石、黄色正长石写游彩报认不出；游彩9 收到上限', note: `${legacyFormat(sb)}；认不出：${sn.slice(0, 2).map(p => p.skipped.join('、')).join('／')}；${legacyFormat(sn[2])}`,
     bad: sb.sheen === 2 && sn[0].skipped.join() === '游彩1.5' && sn[1].skipped.join() === '游彩1.5' && sn[2].sheen === GLOW && !sn[2].skipped.length ? '' : '不对' });
   // 晕彩：拉长石、光谱石往返；宝石册拉过的取出来写晕彩；写成游彩也认、写出来是晕彩；金色拉长石（刻面，没有片）报认不出
   one('拉长石，晕彩1.5', { key: 'labradorite', cut: GEMS.labradorite.cut, sheen: 1.5 });
   one('光谱石，圆蛋面，晕彩0.5', { key: 'spectrolite', cut: 'round-cabochon', sheen: 0.5 });
   const lb = take('spectrolite', toEdits(parse('光谱石，晕彩2.5')), 0.5, null), ln = ['光谱石，游彩2', '金色拉长石，晕彩1.5'].map(parse);
-  rows.push({ line: '晕彩：宝石册拉过的取出来照写；光谱石写游彩也认；金色拉长石写晕彩报认不出', note: `${format(lb)}；${format(ln[0])}；认不出：${ln[1].skipped.join('、')}`,
-    bad: lb.sheen === 2.5 && format(lb).endsWith('，晕彩2.5') && ln[0].sheen === 2 && format(ln[0]).endsWith('，晕彩2') && ln[1].skipped.join() === '晕彩1.5' ? '' : '不对' });
+  rows.push({ line: '晕彩：宝石册拉过的取出来照写；光谱石写游彩也认；金色拉长石写晕彩报认不出', note: `${legacyFormat(lb)}；${legacyFormat(ln[0])}；认不出：${ln[1].skipped.join('、')}`,
+    bad: lb.sheen === 2.5 && legacyFormat(lb).endsWith('，晕彩2.5') && ln[0].sheen === 2 && legacyFormat(ln[0]).endsWith('，晕彩2') && ln[1].skipped.join() === '晕彩1.5' ? '' : '不对' });
   // 没做的石头（标了 todo 的）：单独写、后接能用英文键或中文种名都记进 skipped，不落到种名也不吞后面的词；能用的欧泊、火欧泊和空格拼词照旧认
   const live = new Set(Object.entries(GEMS).filter(([, g]) => !g.todo).flatMap(([k, g]) => [k, g.cn, ...(g.names ?? []).map(([, n]) => n).filter(Boolean), ...(g.aka ?? [])]));
   const todos = Object.values(GEMS).filter(g => g.todo).flatMap(g => [g.cn, ...(g.names ?? []).map(([, n]) => n).filter(Boolean), ...(g.aka ?? [])]).filter(w => !live.has(w) && !live.has(w.toLowerCase()));
   const leak = todos.filter(w => { const a = parse(w), b = parse(`${w}，ruby`), c = parse(`${w}，珍珠`);
     return a.skipped.join() !== w || b.key !== 'ruby' || b.skipped.join() !== w || c.key !== 'akoya' || c.skipped.join() !== w; });
   const smp = [['黑欧泊，颜色范围0.32', 'black-opal', ''], ['白欧泊', 'white-opal', ''], ['黑欧泊，种子42，N2，B5，颜色范围1，块大小0.4', 'black-opal', ''], ['欧泊', 'white-opal', ''], ['火欧泊', 'fire-opal', ''], ['矢车菊蓝 蓝宝石', 'sapphire', ''], ['巴西 亚历山大变石', 'alexandrite-brazil', '']].map(([s, key, sk]) => [s, key, sk, parse(s)]);
-  const sbad = smp.filter(([s, key, sk, p]) => p.key !== key || p.skipped.join() !== sk || (s.startsWith('矢车菊蓝') && !format(p).startsWith('矢车菊蓝')));
+  const sbad = smp.filter(([s, key, sk, p]) => p.key !== key || p.skipped.join() !== sk || (s.startsWith('矢车菊蓝') && !legacyFormat(p).startsWith('矢车菊蓝')));
   rows.push({ line: '标了 todo 的石头都报认不出且不吞后词；欧泊认白欧泊，火欧泊及空格拼词照旧认',
-    note: `todo ${todos.length} 个全过；` + smp.map(([s, , , p]) => `${s} → ${p.key}（${format(p)}${p.skipped.length ? `；认不出：${p.skipped.join('、')}` : ''}）`).join('｜'),
+    note: `todo ${todos.length} 个全过；` + smp.map(([s, , , p]) => `${s} → ${p.key}（${legacyFormat(p)}${p.skipped.length ? `；认不出：${p.skipped.join('、')}` : ''}）`).join('｜'),
     bad: !leak.length && !sbad.length ? '' : `没拦住或读错：${[...leak, ...sbad.map(([s]) => s)].join('、')}` });
   // 少说一个「石」字的照认；整句是种名的认种，不被里头含着的短别名接走；前一个词补了石也是石头的，隔了空格照旧先连
   const sh = [['红宝', 'ruby'], ['坦桑，祖母绿切', 'tanzanite'], ['月光', 'moonstone'], ['巴西', 'brazilianite'], ['巴西 黑玛瑙', 'onyx'], ['巴西 欧泊猫眼', 'opal-cats-eye'], ['葡萄 玛瑙', 'grape-agate'], ['赛黄晶', 'danburite'], ['黄晶', 'citrine'], ['水晶', 'rock-crystal']].map(([s, key]) => [s, key, parse(s)]);

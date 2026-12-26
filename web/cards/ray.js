@@ -147,15 +147,15 @@ export function drawSection(ctx, figure, { x, y, width, line, faint, beam, dark,
       const [first,last] = figure.fan, to = 76, tip = (a,r) => [end[0]+Math.cos(a)*r,end[1]-Math.sin(a)*r];
       wash(ctx,end,0,to,first,last,seven[dark]);
       const side = Math.sign(Math.cos(last)-Math.cos(first)) || 1;
-      text('红',tip(first,to-6)[0]-side*9,tip(first,to-6)[1],11.5,14,'center',faint);
-      text('紫',tip(last,to-6)[0]+side*9,tip(last,to-6)[1],11.5,14,'center',faint);
+      text('Red',tip(first,to-6)[0]-side*9,tip(first,to-6)[1],11.5,14,'center',faint);
+      text('Purple',tip(last,to-6)[0]+side*9,tip(last,to-6)[1],11.5,14,'center',faint);
     }
     for (const b of figure.bounces) upright(b.at,b.n,24,12);
     ray(points);
     if (!figure.fan.length) ray([end,[end[0]+Math.cos(figure.out)*56,end[1]-Math.sin(figure.out)*56]]);
     ray([start,points[0]]);
     [[start,points[0]],...points.slice(1).map((p,i)=>[points[i],p])].forEach(([a,b])=>arrow(a,b));
-    text('白光',start[0]+9,start[1]+7,12,40,'left',faint,1);
+    text('White light',start[0]+9,start[1]+7,12,40,'left',faint,1);
     letter('A',[points[0][0]+9,points[0][1]-8]);
     figure.bounces.forEach((b,i) => { const [a,c] = at(b.at); letter('BC'[i] ?? '',[a+b.n[0]*13+(i ? -6 : 8),c-b.n[1]*13+(i ? -5 : -4)]); });
     letter('D',[end[0]-13,end[1]+1]);
@@ -165,7 +165,7 @@ export function drawSection(ctx, figure, { x, y, width, line, faint, beam, dark,
     upright(spot,n,14,46);
     ray([from,[px,py],to]);
     arrow(from,[px,py]); arrow([px,py],to,.62);
-    text('白光',from[0]+9,from[1]+6,12,40,'left',faint,1);
+    text('White light',from[0]+9,from[1]+6,12,40,'left',faint,1);
     letter('A',[from[0]-10,from[1]+8]); letter('B',[to[0]-9,to[1]-2]);
   }
   ctx.restore();
